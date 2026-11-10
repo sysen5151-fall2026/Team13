@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Job Matching Platform</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #ffffff; --ink: #1d2433; --muted: #5b6475; --line: #e2e5eb;
+    --accent: #1f6f78; --accent-soft: #e3f1f2; --ok: #2f7d4f; --ok-soft: #e4f3ea;
+    --bad: #b3412e; --bad-soft: #fbe9e5; --skip: #8a91a0; --skip-soft: #eef0f3;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         color: var(--ink); background: var(--bg); }
+  header { background: var(--ink); color: #fff; padding: 18px 32px; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: .2px; }
+  header .uc { color: #b9c2d3; font-size: 14px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 24px 32px 48px; }
+  .grid { display: grid; grid-template-columns: 340px 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  section.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; }
+  h2 { font-size: 16px; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+  select, input[type=text], input[type=number] { width: 100%; padding: 9px 10px; border: 1px solid #cdd2db;
+         border-radius: 7px; font: inherit; background: #fff; }
+  .check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; font-size: 13px; color: var(--muted); }
+  .check input { margin-top: 3px; }
+  button { margin-top: 18px; width: 100%; padding: 11px; border: 0; border-radius: 7px; background: var(--accent);
+           color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .rec { border: 1px solid var(--line); border-radius: 9px; padding: 14px 16px; margin-bottom: 12px; display: grid;
+         grid-template-columns: 34px 1fr 120px; gap: 12px; align-items: center; }
+  .rank { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+          font-weight: 700; display: grid; place-items: center; }
+  .rec h3 { margin: 0; font-size: 15px; }
+  .rec .meta { color: var(--muted); font-size: 13px; }
+  .rec .why { font-size: 13px; margin-top: 6px; }
+  .score { text-align: right; font-weight: 700; font-size: 18px; color: var(--accent); }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--accent); }
+  .note { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .empty { color: var(--muted); padding: 28px 0; text-align: center; }
+  .model { font-size: 12px; color: var(--muted); }
+  .alert { background: var(--bad-soft); color: var(--bad); padding: 10px 12px; border-radius: 7px; font-size: 13px; }
+  .wide { margin-top: 24px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer; }
+  .tab.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .pipe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  @media (max-width: 1000px) { .pipe { grid-template-columns: 1fr 1fr; } }
+  .step { border: 1px solid var(--line); border-radius: 9px; padding: 12px; background: #fff; display: flex; flex-direction: column; }
+  .step .id { font-weight: 700; color: var(--accent); font-size: 13px; }
+  .step .name { font-weight: 600; font-size: 14px; margin: 2px 0; }
+  .step .comp { color: var(--muted); font-size: 12px; }
+  .chip { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin: 8px 0 6px; align-self: flex-start; }
+  .chip.completed { background: var(--ok-soft); color: var(--ok); }
+  .chip.failed { background: var(--bad-soft); color: var(--bad); }
+  .chip.skipped { background: var(--skip-soft); color: var(--skip); }
+  .flow { font-size: 12px; color: var(--muted); }
+  details { margin-top: 6px; }
+  summary { font-size: 12px; cursor: pointer; color: var(--accent); }
+  pre { background: #f2f4f7; border-radius: 6px; padding: 8px; font-size: 11px; max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  td.n { font-weight: 700; color: var(--accent); width: 46px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AI Job Matching Platform</h1>
+  <span class="uc">UC.1 · Job Seeker Obtains Ranked Job Recommendations</span>
+</header>
+<main>
+  <div class="grid">
+    <section class="panel">
+      <h2>Recommendation request</h2>
+      <p class="sub">Flow 1 · sent by the Job Seeker to the platform</p>
+      <form id="form">
+        <label for="seeker">Job seeker</label>
+        <select id="seeker"></select>
+        <label for="role">Preferred role</label>
+        <input id="role" type="text" placeholder="Use profile preference">
+        <label for="loc">Preferred location</label>
+        <input id="loc" type="text" placeholder="Use profile preference">
+        <label for="max">Number of recommendations</label>
+        <input id="max" type="number" min="1" max="10" value="3">
+        <label class="check"><input id="extended" type="checkbox">
+          <span>Use the extended listing feed (14 jobs). This exceeds the AI request size limit and shows A3.4 status reporting and A3.5 recovery.</span></label>
+        <button id="go" type="submit">Get recommendations</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Ranked job recommendations</h2>
+      <p class="sub">Flow 7 · returned to the Job Seeker <span id="model" class="model"></span></p>
+      <div id="results"><div class="empty">Submit a request to see recommendations.</div></div>
+    </section>
+  </div>
+
+  <section class="panel wide">
+    <h2>Inside A3 Prepare Matching Requests</h2>
+    <p class="sub">Second-level IDEF0 · each step is performed by one component of 1.1.3 Matching Request Subsystem</p>
+    <div id="attempts" class="tabs"></div>
+    <div id="pipe" class="pipe"><div class="empty" style="grid-column: 1/-1">No request yet.</div></div>
+  </section>
+
+  <section class="panel wide">
+    <h2>UC.1 information-flow trace</h2>
+    <p class="sub">Numbered as in the Innoslate UC.1 trace</p>
+    <div id="trace"><div class="empty">No request yet.</div></div>
+  </section>
+</main>
+
+<script>
+const STEPS = [
+  { id: "A3.1", name: "Receive Recommendation Requests", comp: "1.1.3.1 Request Intake Component",
+    stage: "A3.1 receive", flowIn: "1 Recommendation Request", flowOut: "1.1 Validated Recommendation Request" },
+  { id: "A3.2", name: "Assemble Matching Information", comp: "1.1.3.2 Matching Data Assembly Component",
+    stage: "A3.2 assemble", flowIn: "1.1 + 2 Candidate and Job Information + 4 Current Job Listings", flowOut: "4.1 Assembled Matching Information" },
+  { id: "A3.3", name: "Construct Structured Matching Requests", comp: "1.1.3.3 Request Construction Component",
+    stage: "A3.3 construct", flowIn: "4.1 (+ Recovery Execution Control)", flowOut: "5 Structured Matching Request" },
+  { id: "A3.4", name: "Report Matching Request Status", comp: "1.1.3.4 Status Reporting Component",
+    stage: null, flowIn: "status from A3.1–A3.3", flowOut: "Matching Request Status → A6" },
+  { id: "A3.5", name: "Apply Recovery Instructions", comp: "1.1.3.5 Recovery Control Component",
+    stage: "A3.5 recovery", flowIn: "Recovery Instructions ← A6", flowOut: "Recovery Execution Control → A3.3" },
+];
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const pretty = (x) => JSON.stringify(x, null, 2);
+
+async function loadSeekers() {
+  const r = await fetch("/api/v1/job-seekers");
+  const data = await r.json();
+  for (const s of data.job_seekers) {
+    const o = el("option", null, `${s.job_seeker_id} · ${s.name}`); o.value = s.job_seeker_id; $("seeker").appendChild(o);
+  }
+}
+
+function renderResults(res) {
+  const box = $("results"); box.replaceChildren();
+  $("model").textContent = res.model ? `· scored by ${res.model}` : "";
+  if (res.error) {
+    box.appendChild(el("div", "alert", `No recommendations. ${res.error.stage} failed (${res.error.failure_category}): ${res.error.detail || ""}`));
+    return;
+  }
+  if (!res.recommendations.length) { box.appendChild(el("div", "empty", "No job met the minimum match score.")); return; }
+  for (const r of res.recommendations) {
+    const card = el("div", "rec");
+    card.appendChild(el("div", "rank", r.rank));
+    const mid = el("div");
+    mid.appendChild(el("h3", null, r.title));
+    mid.appendChild(el("div", "meta", `${r.company} · ${r.location} · ${r.job_id}`));
+    mid.appendChild(el("div", "why", r.explanation));
+    mid.appendChild(el("div", "note", r.note));
+    card.appendChild(mid);
+    const sc = el("div", "score", `${r.match_score}%`);
+    const bar = el("div", "bar"); const fill = el("span"); fill.style.width = `${r.match_score}%`; bar.appendChild(fill); sc.appendChild(bar);
+    card.appendChild(sc);
+    box.appendChild(card);
+  }
+}
+
+function stepOutput(step, attempt) {
+  const f = attempt.internal_flows || {};
+  if (step.id === "A3.1") return f["1.1 Validated Recommendation Request"];
+  if (step.id === "A3.2") return f["4.1 Assembled Matching Information"];
+  if (step.id === "A3.3") { const s = attempt.structured_matching_request; if (!s) return undefined; const { prompt, ...rest } = s; return rest; }
+  if (step.id === "A3.4") return attempt.matching_request_status;
+  if (step.id === "A3.5") return attempt.recovery_instructions ? { recovery_instructions: attempt.recovery_instructions, recovery_execution_control: f["Recovery Execution Control"] } : undefined;
+}
+
+function stepState(step, attempt) {
+  if (step.id === "A3.4") return "completed";
+  const st = attempt.matching_request_status.filter((s) => s.stage === step.stage).pop();
+  return st ? st.state : "skipped";
+}
+
+function renderPipeline(res, index) {
+  const tabs = $("attempts"); tabs.replaceChildren();
+  res.a3_attempts.forEach((a, i) => {
+    const last = a.matching_request_status[a.matching_request_status.length - 1];
+    const label = i === 0 ? `Attempt 1 · ${last.state}` : `Attempt ${i + 1} · after recovery · ${last.state}`;
+    const t = el("span", "tab" + (i === index ? " on" : ""), label);
+    t.onclick = () => renderPipeline(res, i);
+    tabs.appendChild(t);
+  });
+  const attempt = res.a3_attempts[index];
+  const pipe = $("pipe"); pipe.replaceChildren();
+  for (const step of STEPS) {
+    const card = el("div", "step");
+    card.appendChild(el("div", "id", step.id));
+    card.appendChild(el("div", "name", step.name));
+    card.appendChild(el("div", "comp", step.comp));
+    const state = stepState(step, attempt);
+    card.appendChild(el("span", "chip " + state, state));
+    card.appendChild(el("div", "flow", `In: ${step.flowIn}`));
+    card.appendChild(el("div", "flow", `Out: ${step.flowOut}`));
+    const failed = attempt.matching_request_status.find((s) => s.stage === step.stage && s.state === "failed");
+    if (failed) card.appendChild(el("div", "flow", `Failure: ${failed.failure_category}`));
+    const out = stepOutput(step, attempt);
+    if (out !== undefined) {
+      const d = el("details"); d.appendChild(el("summary", null, "View output")); d.appendChild(el("pre", null, pretty(out))); card.appendChild(d);
+    }
+    pipe.appendChild(card);
+  }
+}
+
+function renderTrace(res) {
+  const final = res.a3_attempts[res.a3_attempts.length - 1];
+  const rows = [
+    ["1", "Recommendation Request", "Job Seeker → A3.1", res.flows["1 Recommendation Request"]],
+    ["1.1", "Validated Recommendation Request", "A3.1 → A3.2", final.internal_flows["1.1 Validated Recommendation Request"]],
+    ["2", "Candidate and Job Information", "A1 → A3.2", "profile of the requesting job seeker (personal data removed in A3.2)"],
+    ["3", "Job Listing Request", "A2 → Job Posting Source", res.flows["3 Job Listing Request"]],
+    ["4", "Current Job Listings", "Job Posting Source → A2 → A3.2", res.flows["4 Current Job Listings"]],
+    ["4.1", "Assembled Matching Information", "A3.2 → A3.3", final.internal_flows["4.1 Assembled Matching Information"]],
+    ["5", "Structured Matching Request", "A3.3 → LLM / AI Model Service", res.flows["5 Structured Matching Request"]],
+    ["6", "Match Scores and Supporting Evidence", "LLM / AI Model Service → A4", res.flows["6 Match Scores and Supporting Evidence"]],
+    ["6.1", "Ranked Matches and Supporting Evidence", "A4 → A5", res.flows["6.1 Ranked Matches and Supporting Evidence"]],
+    ["7", "Ranked Job Recommendations and Explanations", "A5 → Job Seeker", res.recommendations.length ? `${res.recommendations.length} recommendations shown above` : undefined],
+  ];
+  const t = el("table");
+  const hr = el("tr"); for (const h of ["#", "Flow", "From → To", "Content"]) hr.appendChild(el("th", null, h)); t.appendChild(hr);
+  for (const [n, name, path, val] of rows) {
+    const tr = el("tr");
+    tr.appendChild(el("td", "n", n)); tr.appendChild(el("td", null, name)); tr.appendChild(el("td", null, path));
+    const td = el("td");
+    if (val === undefined) td.textContent = "not produced";
+    else if (typeof val === "string") td.textContent = val;
+    else { const d = el("details"); d.appendChild(el("summary", null, "View")); d.appendChild(el("pre", null, pretty(val))); td.appendChild(d); }
+    tr.appendChild(td); t.appendChild(tr);
+  }
+  $("trace").replaceChildren(t);
+}
+
+$("form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("go").disabled = true; $("go").textContent = "Matching…";
+  const body = { job_seeker_id: $("seeker").value, max_results: parseInt($("max").value, 10) || 3,
+                 listing_feed: $("extended").checked ? "extended" : "standard" };
+  if ($("role").value.trim()) body.preferred_role = $("role").value.trim();
+  if ($("loc").value.trim()) body.preferred_location = $("loc").value.trim();
+  try {
+    const r = await fetch("/api/v1/recommendations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const res = await r.json();
+    renderResults(res); renderPipeline(res, res.a3_attempts.length - 1); renderTrace(res);
+  } catch (e) {
+    $("results").replaceChildren(el("div", "alert", "Could not reach the platform: " + e));
+  } finally {
+    $("go").disabled = false; $("go").textContent = "Get recommendations";
+  }
+});
+
+loadSeekers();
+</script>
+</body>
+</html>

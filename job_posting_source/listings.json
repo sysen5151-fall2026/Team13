@@ -1,0 +1,20 @@
+{
+  "standard": [
+    {"job_id": "J001", "title": "Data Analyst", "company": "Acme Corp", "location": "Remote", "requirements": ["Python", "SQL"], "min_experience_years": 2},
+    {"job_id": "J002", "title": "Software Engineer", "company": "Beta LLC", "location": "New York, NY", "requirements": ["Java", "Spring"], "min_experience_years": 3},
+    {"job_id": "J003", "title": "Business Intelligence Analyst", "company": "Cayuga Health", "location": "Ithaca, NY", "requirements": ["SQL", "Tableau", "Statistics"], "min_experience_years": 2},
+    {"job_id": "J004", "title": "Backend Engineer", "company": "Finger Lakes Tech", "location": "Remote", "requirements": ["Java", "Docker", "REST APIs"], "min_experience_years": 4},
+    {"job_id": "J005", "title": "UX Designer", "company": "Gorge Studio", "location": "Ithaca, NY", "requirements": ["Figma", "User Research", "Prototyping"], "min_experience_years": 1},
+    {"job_id": "J006", "title": "Junior Data Scientist", "company": "Redbud Analytics", "location": "Remote", "requirements": ["Python", "Statistics", "Machine Learning"], "min_experience_years": 1},
+    {"job_id": "J007", "title": "Front-End Developer", "company": "Lakeview Labs", "location": "New York, NY", "requirements": ["HTML", "CSS", "JavaScript"], "min_experience_years": 2}
+  ],
+  "extended_additions": [
+    {"job_id": "J008", "title": "Marketing Data Analyst", "company": "Northstar Retail", "location": "Boston, MA", "requirements": ["SQL", "Excel", "Data Analysis"], "min_experience_years": 2},
+    {"job_id": "J009", "title": "Platform Engineer", "company": "Summit Cloud", "location": "Remote", "requirements": ["Docker", "Kubernetes", "Go"], "min_experience_years": 4},
+    {"job_id": "J010", "title": "Product Designer", "company": "Brightline", "location": "Remote", "requirements": ["Figma", "Prototyping", "Design Systems"], "min_experience_years": 3},
+    {"job_id": "J011", "title": "Data Engineer", "company": "Riverbend Bank", "location": "New York, NY", "requirements": ["Python", "SQL", "Airflow"], "min_experience_years": 3},
+    {"job_id": "J012", "title": "QA Engineer", "company": "Beta LLC", "location": "Remote", "requirements": ["Java", "Testing"], "min_experience_years": 2},
+    {"job_id": "J013", "title": "Research Analyst", "company": "Ithaca Policy Lab", "location": "Ithaca, NY", "requirements": ["Statistics", "Data Analysis"], "min_experience_years": 1},
+    {"job_id": "J014", "title": "Web Designer", "company": "Gorge Studio", "location": "Ithaca, NY", "requirements": ["HTML", "CSS", "Figma"], "min_experience_years": 1}
+  ]
+}
