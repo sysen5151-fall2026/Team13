@@ -19,7 +19,14 @@ Internal flows of A3 (second-level IDEF0):
           RecoveryExecutionControl         A3.5 -> A3.3 (control)
 """
 
-from typing import TypedDict, NotRequired, Literal
+from __future__ import annotations
+
+from typing import Literal, TypedDict
+
+try:
+    from typing import NotRequired          # Python 3.11+
+except ImportError:                         # Python 3.9-3.10: annotations are strings, not evaluated
+    NotRequired = None
 
 AI_REQUEST_SCHEMA = "ai-request/v1"
 

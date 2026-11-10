@@ -7,6 +7,8 @@ Outputs:     [7] Ranked Job Recommendations and Explanations -> Job Seeker
 Requirements: system 1.4.5
 """
 
+from __future__ import annotations
+
 
 def present_recommendations_and_explanations(ranked_matches: list[dict]) -> list[dict]:
     """Shape ranked matches into recommendations a job seeker can read."""

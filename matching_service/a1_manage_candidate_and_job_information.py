@@ -9,6 +9,8 @@ Outputs:     [2] Candidate and Job Information -> A3
 Requirements: system 1.4.1
 """
 
+from __future__ import annotations
+
 import resume_profile
 from . import a6_monitor_and_support_platform_operations as a6
 

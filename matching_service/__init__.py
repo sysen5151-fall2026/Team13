@@ -13,6 +13,8 @@ Recommendations" by calling the first-level functions in the order of the UC.1 t
     [7] Ranked Job Recommendations      A5 -> Job Seeker
 """
 
+from __future__ import annotations
+
 import llm_model_service
 
 from . import a6_monitor_and_support_platform_operations as a6

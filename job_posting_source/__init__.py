@@ -1,6 +1,8 @@
 # Asset: X.3 Job Posting Source (external system). UC.1 steps 5-6.
 # Stand-in for the external feed: returns current listings as JSON-shaped dicts.
 
+from __future__ import annotations
+
 import json
 from pathlib import Path
 

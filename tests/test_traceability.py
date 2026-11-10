@@ -1,5 +1,7 @@
 """Checks that docs/traceability.md and contracts/api-v1.yaml stay consistent with the code."""
 
+from __future__ import annotations
+
 import importlib
 import re
 from pathlib import Path

@@ -8,6 +8,8 @@ Outputs:     MatchingRequestStatus -> A6 Monitor and Support Platform Operations
 Requirements: MRS.1.2.2, MRS.1.4.4, MRS.2.1.2
 """
 
+from __future__ import annotations
+
 from .flows import MatchingRequestStatus, State
 
 FAILURE_CATEGORIES = {

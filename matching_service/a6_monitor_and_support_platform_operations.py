@@ -9,6 +9,8 @@ Outputs:     Recovery Instructions -> A3 (control)
 Requirements: system 1.4.6 (incl. 1.4.6.3)
 """
 
+from __future__ import annotations
+
 from datetime import datetime, timezone
 
 # In-memory records for the demo; a real deployment would persist these.

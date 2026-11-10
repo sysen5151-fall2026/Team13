@@ -1,6 +1,8 @@
 # Asset: X.1 Job Seeker interface. UC.1 steps 1 and 10.
 # Web page: job_seeker_interface/server.py + static/index.html. CLI helpers below.
 
+from __future__ import annotations
+
 from matching_service import get_ranked_recommendations
 
 

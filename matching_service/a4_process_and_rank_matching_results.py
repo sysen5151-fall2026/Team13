@@ -9,6 +9,8 @@ Outputs:     [6.1] Ranked Matches and Supporting Evidence -> A5
 Requirements: system 1.4.4
 """
 
+from __future__ import annotations
+
 MATCHING_AND_RANKING_RULES = {"minimum_score": 40}
 
 

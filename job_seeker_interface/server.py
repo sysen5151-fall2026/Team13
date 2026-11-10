@@ -4,6 +4,8 @@ Standard library only (see docs/adr/0002-demo-web-interface.md). Every route bel
 operation in contracts/api-v1.yaml; the operation ids must match (checked by the tests).
 """
 
+from __future__ import annotations
+
 import json
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer

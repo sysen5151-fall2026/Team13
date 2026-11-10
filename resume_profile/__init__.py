@@ -1,6 +1,8 @@
 # Asset: 1.6 Resume / Profile (internal information asset). UC.1 steps 3-4.
 # Stores candidate profiles inside the system boundary. Sample data only.
 
+from __future__ import annotations
+
 import json
 from pathlib import Path
 

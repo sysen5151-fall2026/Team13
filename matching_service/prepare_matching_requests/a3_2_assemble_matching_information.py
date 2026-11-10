@@ -10,6 +10,8 @@ Outputs:     [4.1] AssembledMatchingInformation -> A3.3
 Requirements: MRS.1.1.2, MRS.1.1.3, MRS.1.4.2, MRS.2.1.3
 """
 
+from __future__ import annotations
+
 from .flows import (
     AssembledMatchingInformation,
     CandidateAndJobInformation,
