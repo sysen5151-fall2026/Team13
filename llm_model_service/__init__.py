@@ -5,6 +5,8 @@
 # running (or MATCHING_LLM=offline), a deterministic offline scorer with the same response
 # contract is used so the product, the tests and CI all run without a model installed.
 
+from __future__ import annotations
+
 import json
 import os
 import urllib.request

@@ -10,6 +10,8 @@ Outputs:     [5] StructuredMatchingRequest -> LLM / AI Model Service
 Requirements: MRS.1.2.1, MRS.1.4.3
 """
 
+from __future__ import annotations
+
 import json
 
 from .flows import (

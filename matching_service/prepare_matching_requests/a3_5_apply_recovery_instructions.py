@@ -8,6 +8,8 @@ Outputs:     RecoveryExecutionControl -> A3.3 (control)
 Requirements: MRS.1.1.4, MRS.1.4.5
 """
 
+from __future__ import annotations
+
 from .flows import RecoveryExecutionControl, RecoveryInstructions
 
 VALID_ACTIONS = {"rebuild_with_job_limit", "cancel"}

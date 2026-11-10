@@ -5,6 +5,8 @@ Requirement IDs are the Innoslate IDs (system: 1.4.3; component: MRS.x.y.z).
 Rows linking each test to its function and module are in docs/traceability.md.
 """
 
+from __future__ import annotations
+
 import os
 
 os.environ["MATCHING_LLM"] = "offline"   # tests never depend on a running model

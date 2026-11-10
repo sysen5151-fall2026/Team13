@@ -8,6 +8,8 @@ Outputs:     [1.1] ValidatedRecommendationRequest -> A3.2
 Requirements: MRS.1.1.1, MRS.1.4.1
 """
 
+from __future__ import annotations
+
 import uuid
 
 from .flows import (

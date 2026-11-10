@@ -8,6 +8,8 @@ Outputs:     [3] Job Listing Request -> Job Posting Source
 Requirements: system 1.4.2
 """
 
+from __future__ import annotations
+
 import job_posting_source
 
 

@@ -19,6 +19,8 @@ Second-level decomposition (one module per function, one component per module):
     A3.5 apply_recovery_instructions            1.1.3.5 Recovery Control Component
 """
 
+from __future__ import annotations
+
 from typing import TypedDict
 
 from .a3_1_receive_recommendation_requests import receive_recommendation_requests

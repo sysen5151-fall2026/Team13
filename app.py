@@ -2,6 +2,8 @@
 #   python app.py                 start the web interface at http://127.0.0.1:8000
 #   python app.py --cli JS-001    run UC.1 once in the terminal
 
+from __future__ import annotations
+
 import sys
 
 from job_seeker_interface import display_recommendations, request_recommendations
