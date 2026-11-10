@@ -1,0 +1,229 @@
+# API contract v1 - AI Job Matching Platform (Lab Manual Ch 7).
+# The A3 operations below carry the internal flows of A3 Prepare Matching Requests on the
+# second-level IDEF0. Each operationId is implemented in job_seeker_interface/server.py (ROUTES);
+# tests/test_traceability.py checks that the two lists match.
+openapi: 3.0.3
+info:
+  title: AI Job Matching Platform API
+  version: "1.0.0"
+  description: UC.1 entry point and the internal-flow operations of A3 Prepare Matching Requests.
+paths:
+  /api/v1/job-seekers:
+    get:
+      operationId: listJobSeekers
+      summary: List stored job seekers (demo support for the Job Seeker interface)
+      responses:
+        "200": {description: Job seeker ids and names}
+
+  /api/v1/recommendations:
+    post:
+      operationId: createRecommendations
+      summary: UC.1 entry point - flow 1 Recommendation Request in, flow 7 Ranked Job Recommendations out
+      x-function: A0
+      x-use-case: UC.1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/RecommendationRequest"}
+      responses:
+        "200": {description: Ranked job recommendations and explanations with the A3 trace}
+
+  /api/v1/matching-requests/validate:
+    post:
+      operationId: validateRecommendationRequest
+      summary: A3.1 Receive Recommendation Requests - flow 1 in, flow 1.1 Validated Recommendation Request out
+      x-function: A3.1
+      x-requirements: [MRS.1.1.1, MRS.1.4.1]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/RecommendationRequest"}
+      responses:
+        "200":
+          description: Validated Recommendation Request (flow 1.1)
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ValidatedRecommendationRequest"}
+        "422":
+          description: Request rejected before assembly
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/MatchingRequestStatus"}
+
+  /api/v1/matching-requests/assemble:
+    post:
+      operationId: assembleMatchingInformation
+      summary: A3.2 Assemble Matching Information - flows 1.1, 2 and 4 in, flow 4.1 Assembled Matching Information out
+      x-function: A3.2
+      x-requirements: [MRS.1.1.2, MRS.1.1.3, MRS.1.4.2, MRS.2.1.3]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [validated_recommendation_request]
+              properties:
+                validated_recommendation_request: {$ref: "#/components/schemas/ValidatedRecommendationRequest"}
+                listing_feed: {type: string, enum: [standard, extended], default: standard}
+      responses:
+        "200":
+          description: Assembled Matching Information (flow 4.1)
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AssembledMatchingInformation"}
+        "422":
+          description: Information could not be assembled
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/MatchingRequestStatus"}
+
+  /api/v1/matching-requests/construct:
+    post:
+      operationId: constructStructuredMatchingRequest
+      summary: A3.3 Construct Structured Matching Requests - flow 4.1 (and Recovery Execution Control) in, flow 5 out
+      x-function: A3.3
+      x-requirements: [MRS.1.2.1, MRS.1.4.3]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [assembled_matching_information]
+              properties:
+                assembled_matching_information: {$ref: "#/components/schemas/AssembledMatchingInformation"}
+                recovery_execution_control: {$ref: "#/components/schemas/RecoveryExecutionControl"}
+      responses:
+        "200":
+          description: Structured Matching Request (flow 5) in the ai-request/v1 structure
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/StructuredMatchingRequest"}
+        "422":
+          description: Request could not be constructed (for example request_too_large)
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/MatchingRequestStatus"}
+
+  /api/v1/matching-requests/{request_id}/status:
+    get:
+      operationId: getMatchingRequestStatus
+      summary: A3.4 Report Matching Request Status - Matching Request Status records received by A6
+      x-function: A3.4
+      x-requirements: [MRS.1.2.2, MRS.1.4.4, MRS.2.1.2]
+      parameters:
+        - {name: request_id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: Status history for the request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id: {type: string}
+                  matching_request_status:
+                    type: array
+                    items: {$ref: "#/components/schemas/MatchingRequestStatus"}
+        "404": {description: Unknown request id}
+
+  /api/v1/matching-requests/{request_id}/recovery:
+    post:
+      operationId: applyRecoveryInstructions
+      summary: A3.5 Apply Recovery Instructions - Recovery Instructions (from A6) in, Recovery Execution Control (to A3.3) out
+      x-function: A3.5
+      x-requirements: [MRS.1.1.4, MRS.1.4.5]
+      parameters:
+        - {name: request_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/RecoveryInstructions"}
+      responses:
+        "200":
+          description: Recovery Execution Control, or null when the instruction does not apply to this request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recovery_execution_control: {$ref: "#/components/schemas/RecoveryExecutionControl"}
+
+components:
+  schemas:
+    RecommendationRequest:            # flow 1
+      type: object
+      required: [job_seeker_id]
+      properties:
+        job_seeker_id: {type: string}
+        request_id: {type: string}
+        max_results: {type: integer, minimum: 1, maximum: 10, default: 3}
+        preferred_role: {type: string}
+        preferred_location: {type: string}
+        listing_feed: {type: string, enum: [standard, extended], default: standard}
+    ValidatedRecommendationRequest:   # flow 1.1
+      type: object
+      required: [request_id, job_seeker_id, max_results]
+      properties:
+        request_id: {type: string}
+        job_seeker_id: {type: string}
+        max_results: {type: integer}
+        preferred_role: {type: string}
+        preferred_location: {type: string}
+    AssembledMatchingInformation:     # flow 4.1
+      type: object
+      required: [request_id, candidate, jobs, max_results]
+      properties:
+        request_id: {type: string}
+        candidate:
+          type: object
+          description: Matching fields only (skills, experience_years, preferences); no personal data
+        jobs: {type: array, items: {$ref: "#/components/schemas/JobListing"}}
+        max_results: {type: integer}
+        preferences: {type: object}
+    JobListing:
+      type: object
+      properties:
+        job_id: {type: string}
+        title: {type: string}
+        company: {type: string}
+        location: {type: string}
+        requirements: {type: array, items: {type: string}}
+        min_experience_years: {type: integer}
+    StructuredMatchingRequest:        # flow 5
+      type: object
+      required: [schema, request_id, task, candidate, jobs, response_format, prompt]
+      properties:
+        schema: {type: string, enum: [ai-request/v1]}
+        request_id: {type: string}
+        task: {type: string}
+        candidate: {type: object}
+        jobs: {type: array, maxItems: 8, items: {$ref: "#/components/schemas/JobListing"}}
+        response_format: {type: object}
+        prompt: {type: string}
+    MatchingRequestStatus:            # output of A3 to A6
+      type: object
+      required: [request_id, stage, state]
+      properties:
+        request_id: {type: string}
+        stage: {type: string}
+        state: {type: string, enum: [in_progress, completed, failed]}
+        failure_category: {type: string}
+        detail: {type: string}
+    RecoveryInstructions:             # control from A6
+      type: object
+      required: [request_id, action]
+      properties:
+        request_id: {type: string}
+        action: {type: string, enum: [rebuild_with_job_limit, cancel]}
+        max_jobs: {type: integer}
+    RecoveryExecutionControl:         # A3.5 -> A3.3
+      type: object
+      properties:
+        request_id: {type: string}
+        action: {type: string}
+        max_jobs: {type: integer}

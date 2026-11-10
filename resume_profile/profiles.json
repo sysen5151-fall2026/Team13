@@ -1,0 +1,11 @@
+[
+  {"job_seeker_id": "JS-001", "name": "Jordan Lee", "email": "jordan.lee@example.com", "phone": "607-555-0101",
+   "skills": ["Python", "SQL", "Data Analysis", "Tableau", "Statistics"], "experience_years": 3,
+   "preferences": {"location": "Remote", "role": "Data Analyst"}},
+  {"job_seeker_id": "JS-002", "name": "Priya Shah", "email": "priya.shah@example.com", "phone": "607-555-0102",
+   "skills": ["Java", "Spring", "SQL", "Docker", "REST APIs"], "experience_years": 5,
+   "preferences": {"location": "New York, NY", "role": "Software Engineer"}},
+  {"job_seeker_id": "JS-003", "name": "Sam Rivera", "email": "sam.rivera@example.com", "phone": "607-555-0103",
+   "skills": ["Figma", "User Research", "Prototyping", "HTML", "CSS"], "experience_years": 2,
+   "preferences": {"location": "Ithaca, NY", "role": "UX Designer"}}
+]

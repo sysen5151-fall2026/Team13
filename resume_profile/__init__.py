@@ -1,10 +1,20 @@
-# Asset: Resume / Profile. UC.1 steps 3-4. Walking skeleton stub.
+# Asset: 1.6 Resume / Profile (internal information asset). UC.1 steps 3-4.
+# Stores candidate profiles inside the system boundary. Sample data only.
 
-# Return hard-coded candidate profile.
-def get_candidate_profile(job_seeker_id: str) -> dict:
-    return {
-        "job_seeker_id": job_seeker_id,
-        "skills": ["Python", "SQL", "Data Analysis"],
-        "experience_years": 3,
-        "preferences": {"location": "Remote", "role": "Data Analyst"},
-    }
+import json
+from pathlib import Path
+
+_PROFILES = json.loads((Path(__file__).parent / "profiles.json").read_text())
+
+
+def list_job_seekers() -> list[dict]:
+    """Return id and display name for each stored job seeker (used by the demo page)."""
+    return [{"job_seeker_id": p["job_seeker_id"], "name": p["name"]} for p in _PROFILES]
+
+
+def get_candidate_profile(job_seeker_id: str) -> dict | None:
+    """Return the full stored profile, including personal data, or None if unknown."""
+    for profile in _PROFILES:
+        if profile["job_seeker_id"] == job_seeker_id:
+            return dict(profile)
+    return None
