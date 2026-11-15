@@ -1,0 +1,19 @@
+{
+  "runs": 50,
+  "scenario": "UC.1 existing Python code",
+  "mode": "offline-scorer",
+  "matching_llm_env": "offline",
+  "job_seeker": "JS-001",
+  "python": "3.9.6 (default, Nov 11 2024, 03:15:38) \n[Clang 16.0.0 (clang-1600.0.26.6)]",
+  "platform": "macOS-15.1-arm64-arm-64bit",
+  "timer": "time.perf_counter_ns",
+  "measurement": "in-process function boundaries, nested calls overlap; do not sum nested samples",
+  "excluded": [
+    "human request entry",
+    "human review time",
+    "network transport",
+    "real LLM inference",
+    "browser rendering"
+  ],
+  "note": "Repeat under team-controlled hardware for final environment evidence."
+}
