@@ -1,4 +1,0 @@
-alternative,model,requests,worker_exit_code,samples,peak_worker_rss_gib,peak_ollama_related_rss_gib,peak_sum_process_rss_gib
-ALT.1,offline,9,0,4,0.01619,0.0,0.01619
-ALT.2,llama3.2:3b,9,0,196,0.017502,0.905228,0.917511
-ALT.3,llama3.1:8b,9,0,555,0.017899,5.179199,5.189331
