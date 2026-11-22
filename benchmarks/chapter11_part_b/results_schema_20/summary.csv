@@ -1,0 +1,4 @@
+alternative,model,requests,C1_top3_overlap_pct_valid_only,top2_overlap_pct_valid_only,C2_reliability_pct,C3_median_s,C4_runner_peak_rss_gib,valid_count
+ALT.1,offline,60,88.889,100.0,100.0,0.0,NOT_MEASURED,60
+ALT.2,llama3.2:3b,60,77.778,100.0,100.0,9.7259,NOT_MEASURED,60
+ALT.3,llama3.1:8b,60,88.889,100.0,100.0,24.9531,NOT_MEASURED,60
