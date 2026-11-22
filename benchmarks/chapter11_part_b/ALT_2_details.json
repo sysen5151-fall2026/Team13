@@ -1,0 +1,24 @@
+{
+  "alternative": "ALT.2",
+  "model": "llama3.2:3b",
+  "requests": 9,
+  "worker_exit_code": 0,
+  "samples": 196,
+  "peak_worker_rss_gib": 0.017502,
+  "peak_ollama_related_rss_gib": 0.905228,
+  "peak_sum_process_rss_gib": 0.917511,
+  "ollama_ps_before": "NAME    ID    SIZE    PROCESSOR    CONTEXT    RUNNER    UNTIL",
+  "ollama_ps_after": "NAME           ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              \nllama3.2:3b    a80c4f17acd5    2.6 GB    100% GPU     4096       llamacpp    9 minutes from now",
+  "worker_log": [
+    "RUN ALT.2 JS-001 1 PASS 10.95s",
+    "RUN ALT.2 JS-002 1 PASS 8.63s",
+    "RUN ALT.2 JS-003 1 PASS 7.05s",
+    "RUN ALT.2 JS-001 2 PASS 7.35s",
+    "RUN ALT.2 JS-002 2 PASS 7.57s",
+    "RUN ALT.2 JS-003 2 PASS 5.84s",
+    "RUN ALT.2 JS-001 3 PASS 7.33s",
+    "RUN ALT.2 JS-002 3 PASS 7.57s",
+    "RUN ALT.2 JS-003 3 PASS 6.40s",
+    "WORKER_DONE"
+  ]
+}

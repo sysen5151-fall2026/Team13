@@ -1,0 +1,28 @@
+{
+  "method": "Part A Tables 3-5; X.4 only",
+  "runs_per_seeker": 20,
+  "prompt_mode": "schema",
+  "alternatives": [
+    "ALT.1",
+    "ALT.2",
+    "ALT.3"
+  ],
+  "seekers": [
+    "JS-001",
+    "JS-002",
+    "JS-003"
+  ],
+  "timeout_seconds": 60,
+  "host": "macOS-15.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "notes": [
+    "No automatic fallback: invalid LLM outputs counted as invalid",
+    "C1 computed on valid responses only; C2 includes failures",
+    "C3 includes timeouts/errors and excludes request preparation",
+    "C4 runner RSS is a proxy; ALT.1 / peak total hardware footprint must be recorded separately",
+    "Reference top-3 are team judgments pending approval",
+    "Temperature zero, one warmup call/model not counted",
+    "Strict/schema prompts are separate experimental configurations; do not merge with original-prompt baseline",
+    "Resource RSS is resident process memory, not compressed memory or model download size"
+  ]
+}
