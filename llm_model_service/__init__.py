@@ -1,9 +1,9 @@
 # Asset: X.4 LLM / AI Model Service (external system). UC.1 steps 7-8.
 # Receives [5] Structured Matching Request, returns [6] Match Scores and Supporting Evidence.
 #
-# Per ADR-0001 the model is local: Ollama running llama3.1:8b-instruct. When Ollama is not
-# running (or MATCHING_LLM=offline), a deterministic offline scorer with the same response
-# contract is used so the product, the tests and CI all run without a model installed.
+# ADR-0003 (proposed): ALT.1 offline scoring is the default for the demo.
+# Set MATCHING_LLM=ollama to explicitly opt into the local Ollama model.
+# If Ollama fails, the existing offline fallback remains in place.
 
 from __future__ import annotations
 
@@ -68,7 +68,7 @@ def _ask_ollama(structured_matching_request: dict) -> list | None:
 def evaluate_matches(structured_matching_request: dict) -> dict:
     """Return {"model": <which scorer>, "matches": [{job_id, score, evidence}, ...]}."""
     jobs = structured_matching_request["jobs"]
-    if os.environ.get("MATCHING_LLM", "auto") != "offline":
+    if os.environ.get("MATCHING_LLM", "offline").lower() in {"ollama", "auto"}:
         results = _ask_ollama(structured_matching_request)
         if _valid(results, {j["job_id"] for j in jobs}):
             return {"model": f"ollama:{OLLAMA_MODEL}", "matches": results}
