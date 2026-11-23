@@ -75,7 +75,7 @@ original qualitative ratings.
 
 ## Verification
 
-Run from the repository root with Python 3.12 or later and pytest installed.
+Run from the repository root with the project's Python environment and pytest installed.
 
 ```text
 python -X utf8 -m pytest -q
