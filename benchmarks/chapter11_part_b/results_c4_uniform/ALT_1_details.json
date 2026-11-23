@@ -1,0 +1,24 @@
+{
+  "alternative": "ALT.1",
+  "model": "offline",
+  "requests": 9,
+  "worker_exit_code": 0,
+  "samples": 4,
+  "peak_worker_rss_gib": 0.01619,
+  "peak_ollama_related_rss_gib": 0.0,
+  "peak_sum_process_rss_gib": 0.01619,
+  "ollama_ps_before": "NAME    ID    SIZE    PROCESSOR    CONTEXT    RUNNER    UNTIL",
+  "ollama_ps_after": "NAME    ID    SIZE    PROCESSOR    CONTEXT    RUNNER    UNTIL",
+  "worker_log": [
+    "RUN ALT.1 JS-001 1 PASS 0.00s",
+    "RUN ALT.1 JS-002 1 PASS 0.00s",
+    "RUN ALT.1 JS-003 1 PASS 0.00s",
+    "RUN ALT.1 JS-001 2 PASS 0.00s",
+    "RUN ALT.1 JS-002 2 PASS 0.00s",
+    "RUN ALT.1 JS-003 2 PASS 0.00s",
+    "RUN ALT.1 JS-001 3 PASS 0.00s",
+    "RUN ALT.1 JS-002 3 PASS 0.00s",
+    "RUN ALT.1 JS-003 3 PASS 0.00s",
+    "WORKER_DONE"
+  ]
+}
