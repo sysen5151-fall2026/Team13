@@ -143,6 +143,10 @@ async function loadSeekers() {
 function renderResults(res) {
   const box = $("results"); box.replaceChildren();
   $("model").textContent = res.model ? `· scored by ${res.model}` : "";
+  // Explain when the R1 guardrail deliberately withholds unsupported matches.
+  if (res.matching_quality && res.matching_quality.rejected_count > 0) {
+    box.appendChild(el("div", "alert", "Some matches were withheld because their scores or required skills could not be supported. Review each job's requirements before applying."));
+  }
   if (res.error) {
     box.appendChild(el("div", "alert", `No recommendations. ${res.error.stage} failed (${res.error.failure_category}): ${res.error.detail || ""}`));
     return;

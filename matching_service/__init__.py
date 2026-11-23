@@ -20,7 +20,7 @@ import llm_model_service
 from . import a6_monitor_and_support_platform_operations as a6
 from .a1_manage_candidate_and_job_information import get_candidate_and_job_information
 from .a2_retrieve_job_listings import retrieve_job_listings
-from .a4_process_and_rank_matching_results import process_and_rank_matching_results
+from .a4_process_and_rank_matching_results import filter_supported_matches, process_and_rank_matching_results
 from .a5_present_recommendations_and_explanations import present_recommendations_and_explanations
 from .prepare_matching_requests import prepare_matching_requests
 
@@ -65,8 +65,23 @@ def get_ranked_recommendations(recommendation_request: dict, listing_feed: str =
     response = llm_model_service.evaluate_matches(structured)                            # [5] -> [6]
     result["model"] = response["model"]
     result["flows"]["6 Match Scores and Supporting Evidence"] = response["matches"]
+    # RM.1 contains a well-formed but unsupported match before it reaches A5.
+    checked = filter_supported_matches(response["matches"], structured["jobs"], structured["candidate"])
+    quality_status = {
+        "risk_id": "R1",
+        "rejected_count": checked["rejected_count"],
+        "rule": "at least one exact required-skill match",
+    }
+    result["matching_quality"] = quality_status
+    # A6 receives counts and request identity. Profile and generated evidence stay out of this record.
+    a6.record_status([{
+        "request_id": result["request_id"],
+        "stage": "A4 match support guardrail",
+        "state": "completed",
+        **quality_status,
+    }])
     max_results = a3["internal_flows"]["4.1 Assembled Matching Information"]["max_results"]
-    ranked = process_and_rank_matching_results(response["matches"], structured["jobs"], max_results)  # A4 -> [6.1]
+    ranked = process_and_rank_matching_results(checked["matches"], structured["jobs"], max_results)  # A4 -> [6.1]
     result["flows"]["6.1 Ranked Matches and Supporting Evidence"] = ranked
     result["recommendations"] = present_recommendations_and_explanations(ranked)          # A5 -> [7]
     return result
