@@ -1,0 +1,419 @@
+[
+  {
+    "job_seeker_id": "JS-004",
+    "name": "Alex Morgan",
+    "skills": [
+      "Python",
+      "SQL",
+      "Tableau",
+      "Statistics"
+    ],
+    "experience_years": 2,
+    "preferences": {
+      "location": "Remote",
+      "role": "Data Analyst"
+    }
+  },
+  {
+    "job_seeker_id": "JS-005",
+    "name": "Taylor Kim",
+    "skills": [
+      "Python",
+      "SQL",
+      "Data Analysis",
+      "Tableau",
+      "Statistics",
+      "Excel"
+    ],
+    "experience_years": 4,
+    "preferences": {
+      "location": "New York, NY",
+      "role": "Data Analyst"
+    }
+  },
+  {
+    "job_seeker_id": "JS-006",
+    "name": "Casey Patel",
+    "skills": [
+      "SQL",
+      "Tableau",
+      "Power BI",
+      "Data Analysis",
+      "Data Modeling"
+    ],
+    "experience_years": 5,
+    "preferences": {
+      "location": "Ithaca, NY",
+      "role": "Business Intelligence Analyst"
+    }
+  },
+  {
+    "job_seeker_id": "JS-007",
+    "name": "Riley Brooks",
+    "skills": [
+      "Python",
+      "SQL",
+      "Excel",
+      "Statistics"
+    ],
+    "experience_years": 0,
+    "preferences": {
+      "location": "Boston, MA",
+      "role": "Data Analyst"
+    }
+  },
+  {
+    "job_seeker_id": "JS-008",
+    "name": "Jamie Chen",
+    "skills": [
+      "SQL",
+      "Power BI",
+      "Excel",
+      "Data Modeling"
+    ],
+    "experience_years": 3,
+    "preferences": {
+      "location": "Remote",
+      "role": "Business Intelligence Analyst"
+    }
+  },
+  {
+    "job_seeker_id": "JS-009",
+    "name": "Morgan Reed",
+    "skills": [
+      "Java",
+      "Spring",
+      "SQL",
+      "Docker",
+      "REST APIs"
+    ],
+    "experience_years": 4,
+    "preferences": {
+      "location": "New York, NY",
+      "role": "Software Engineer"
+    }
+  },
+  {
+    "job_seeker_id": "JS-010",
+    "name": "Avery Park",
+    "skills": [
+      "Python",
+      "REST APIs",
+      "PostgreSQL",
+      "Docker",
+      "Redis"
+    ],
+    "experience_years": 6,
+    "preferences": {
+      "location": "Remote",
+      "role": "Backend Engineer"
+    }
+  },
+  {
+    "job_seeker_id": "JS-011",
+    "name": "Drew Wilson",
+    "skills": [
+      "JavaScript",
+      "React",
+      "HTML",
+      "CSS",
+      "TypeScript"
+    ],
+    "experience_years": 2,
+    "preferences": {
+      "location": "New York, NY",
+      "role": "Front-End Developer"
+    }
+  },
+  {
+    "job_seeker_id": "JS-012",
+    "name": "Cameron Ellis",
+    "skills": [
+      "Java",
+      "SQL",
+      "Git",
+      "REST APIs"
+    ],
+    "experience_years": 1,
+    "preferences": {
+      "location": "Boston, MA",
+      "role": "Software Engineer"
+    }
+  },
+  {
+    "job_seeker_id": "JS-013",
+    "name": "Quinn Davis",
+    "skills": [
+      "Python",
+      "Statistics",
+      "Machine Learning",
+      "SQL"
+    ],
+    "experience_years": 1,
+    "preferences": {
+      "location": "Remote",
+      "role": "Junior Data Scientist"
+    }
+  },
+  {
+    "job_seeker_id": "JS-014",
+    "name": "Skyler Nguyen",
+    "skills": [
+      "Python",
+      "Machine Learning",
+      "PyTorch",
+      "Docker",
+      "MLOps"
+    ],
+    "experience_years": 5,
+    "preferences": {
+      "location": "Seattle, WA",
+      "role": "Machine Learning Engineer"
+    }
+  },
+  {
+    "job_seeker_id": "JS-015",
+    "name": "Robin Scott",
+    "skills": [
+      "Python",
+      "LLMs",
+      "RAG",
+      "FastAPI",
+      "Machine Learning"
+    ],
+    "experience_years": 3,
+    "preferences": {
+      "location": "Remote",
+      "role": "AI Engineer"
+    }
+  },
+  {
+    "job_seeker_id": "JS-016",
+    "name": "Emerson Hall",
+    "skills": [
+      "Python",
+      "Statistics",
+      "Machine Learning",
+      "Experimentation"
+    ],
+    "experience_years": 4,
+    "preferences": {
+      "location": "Boston, MA",
+      "role": "Data Scientist"
+    }
+  },
+  {
+    "job_seeker_id": "JS-017",
+    "name": "Reese Martin",
+    "skills": [
+      "Product Strategy",
+      "Roadmapping",
+      "User Research",
+      "Analytics",
+      "Stakeholder Management"
+    ],
+    "experience_years": 5,
+    "preferences": {
+      "location": "New York, NY",
+      "role": "Product Manager"
+    }
+  },
+  {
+    "job_seeker_id": "JS-018",
+    "name": "Parker Lewis",
+    "skills": [
+      "Excel",
+      "SQL",
+      "Business Analysis",
+      "Process Mapping"
+    ],
+    "experience_years": 2,
+    "preferences": {
+      "location": "Ithaca, NY",
+      "role": "Business Analyst"
+    }
+  },
+  {
+    "job_seeker_id": "JS-019",
+    "name": "Finley Adams",
+    "skills": [
+      "SQL",
+      "Python",
+      "Experimentation",
+      "Product Analytics"
+    ],
+    "experience_years": 3,
+    "preferences": {
+      "location": "Remote",
+      "role": "Product Analyst"
+    }
+  },
+  {
+    "job_seeker_id": "JS-020",
+    "name": "Harper Young",
+    "skills": [
+      "Figma",
+      "User Research",
+      "Prototyping",
+      "Usability Testing"
+    ],
+    "experience_years": 4,
+    "preferences": {
+      "location": "Ithaca, NY",
+      "role": "UX Designer"
+    }
+  },
+  {
+    "job_seeker_id": "JS-021",
+    "name": "Rowan Clark",
+    "skills": [
+      "Figma",
+      "HTML",
+      "CSS",
+      "Visual Design"
+    ],
+    "experience_years": 1,
+    "preferences": {
+      "location": "Remote",
+      "role": "UI Designer"
+    }
+  },
+  {
+    "job_seeker_id": "JS-022",
+    "name": "Sage Turner",
+    "skills": [
+      "Forecasting",
+      "Excel",
+      "SQL",
+      "Inventory Planning",
+      "SAP"
+    ],
+    "experience_years": 4,
+    "preferences": {
+      "location": "Chicago, IL",
+      "role": "Demand Planner"
+    }
+  },
+  {
+    "job_seeker_id": "JS-023",
+    "name": "Blake Walker",
+    "skills": [
+      "Python",
+      "Excel",
+      "Inventory Planning",
+      "Optimization"
+    ],
+    "experience_years": 2,
+    "preferences": {
+      "location": "Boston, MA",
+      "role": "Supply Chain Analyst"
+    }
+  },
+  {
+    "job_seeker_id": "JS-024",
+    "name": "Kendall Wright",
+    "skills": [
+      "SQL",
+      "Excel",
+      "Process Mapping",
+      "Optimization"
+    ],
+    "experience_years": 3,
+    "preferences": {
+      "location": "Ithaca, NY",
+      "role": "Operations Analyst"
+    }
+  },
+  {
+    "job_seeker_id": "JS-025",
+    "name": "Charlie Green",
+    "skills": [
+      "Python",
+      "Statistics",
+      "Risk Modeling",
+      "SQL",
+      "VaR"
+    ],
+    "experience_years": 4,
+    "preferences": {
+      "location": "New York, NY",
+      "role": "Risk Analyst"
+    }
+  },
+  {
+    "job_seeker_id": "JS-026",
+    "name": "Dakota Baker",
+    "skills": [
+      "Excel",
+      "Financial Modeling",
+      "Accounting",
+      "Power BI"
+    ],
+    "experience_years": 2,
+    "preferences": {
+      "location": "Chicago, IL",
+      "role": "Financial Analyst"
+    }
+  },
+  {
+    "job_seeker_id": "JS-027",
+    "name": "Jules Nelson",
+    "skills": [
+      "Python",
+      "Statistics",
+      "Excel"
+    ],
+    "experience_years": 0,
+    "preferences": {
+      "location": "Remote",
+      "role": "Risk Analyst"
+    }
+  },
+  {
+    "job_seeker_id": "JS-028",
+    "name": "Sydney Carter",
+    "skills": [
+      "AWS",
+      "Docker",
+      "Kubernetes",
+      "Terraform",
+      "Linux"
+    ],
+    "experience_years": 5,
+    "preferences": {
+      "location": "Seattle, WA",
+      "role": "Cloud Engineer"
+    }
+  },
+  {
+    "job_seeker_id": "JS-029",
+    "name": "Remy Mitchell",
+    "skills": [
+      "Network Security",
+      "SIEM",
+      "Linux",
+      "Incident Response"
+    ],
+    "experience_years": 3,
+    "preferences": {
+      "location": "New York, NY",
+      "role": "Cybersecurity Analyst"
+    }
+  },
+  {
+    "job_seeker_id": "JS-030",
+    "name": "Ellis Roberts",
+    "skills": [
+      "Docker",
+      "Linux",
+      "CI/CD",
+      "Git",
+      "AWS"
+    ],
+    "experience_years": 2,
+    "preferences": {
+      "location": "Remote",
+      "role": "DevOps Engineer"
+    }
+  }
+]
