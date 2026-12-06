@@ -41,17 +41,48 @@ def _offline_score(candidate: dict, job: dict) -> dict:
 
 
 def _valid(results, job_ids: set) -> bool:
-    return isinstance(results, list) and bool(results) and all(
-        isinstance(r, dict) and r.get("job_id") in job_ids and isinstance(r.get("score"), (int, float))
-        and isinstance(r.get("evidence"), str)
-        for r in results
-    )
+    if not isinstance(results, list) or not results or len(results) != len(job_ids):
+        return False
+    seen = set()
+    for row in results:
+        if not isinstance(row, dict):
+            return False
+        job_id = row.get("job_id")
+        if not isinstance(job_id, str) or job_id not in job_ids or job_id in seen:
+            return False
+        score = row.get("score")
+        if type(score) not in (int, float) or not 0 <= score <= 100:
+            return False
+        evidence = row.get("evidence")
+        if not isinstance(evidence, str) or not evidence.strip():
+            return False
+        seen.add(job_id)
+    return True
 
 
 def _ask_ollama(structured_matching_request: dict) -> list | None:
+    ids = [job["job_id"] for job in structured_matching_request["jobs"]]
+    if not ids:
+        return None
+    schema = {
+        "type": "array", "minItems": len(ids), "maxItems": len(ids),
+        "items": {
+            "type": "object",
+            "required": ["job_id", "score", "evidence"],
+            "properties": {
+                "job_id": {"type": "string", "enum": ids},
+                "score": {"type": "number", "minimum": 0, "maximum": 100},
+                "evidence": {"type": "string", "minLength": 1},
+            },
+            "additionalProperties": False,
+        },
+    }
+    prompt = (structured_matching_request["prompt"]
+              + "\nReturn one result for each job, in this order: "
+              + ", ".join(ids) + ". Use each ID exactly once.")
     body = json.dumps({
-        "model": OLLAMA_MODEL, "prompt": structured_matching_request["prompt"],
-        "format": "json", "stream": False,
+        "model": OLLAMA_MODEL, "prompt": prompt, "format": schema,
+        "stream": False, "options": {"temperature": 0, "num_predict": 2048},
     }).encode()
     req = urllib.request.Request(OLLAMA_URL, data=body, headers={"Content-Type": "application/json"})
     try:
@@ -63,7 +94,6 @@ def _ask_ollama(structured_matching_request: dict) -> list | None:
         return parsed
     except Exception:
         return None
-
 
 def evaluate_matches(structured_matching_request: dict) -> dict:
     """Return {"model": <which scorer>, "matches": [{job_id, score, evidence}, ...]}."""
