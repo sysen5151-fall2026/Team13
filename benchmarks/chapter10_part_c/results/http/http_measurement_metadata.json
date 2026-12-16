@@ -1,0 +1,18 @@
+{
+  "timestamp_utc": "2026-11-15T08:52:07.074403+00:00",
+  "python": "3.9.6",
+  "system": "macOS-15.1-arm64-arm-64bit",
+  "url": "http://127.0.0.1:8000/api/v1/recommendations",
+  "runs_per_feed": 50,
+  "mode": "localhost HTTP POST, urllib, sequential requests, no artificial delay",
+  "standard_payload": {
+    "job_seeker_id": "JS-001",
+    "max_results": 3
+  },
+  "extended_payload": {
+    "job_seeker_id": "JS-001",
+    "max_results": 3,
+    "listing_feed": "extended"
+  },
+  "scope_note": "HTTP round trip including JSON body download; excludes browser render and user reading. Status 200 and JSON syntax alone do not prove successful recommendations/recovery."
+}
