@@ -188,13 +188,24 @@ def get_ranked_candidates(
             ),
         })
 
+    mixed = len(models) > 1
+    if mixed:
+        # D6: a single ordered list requires a comparable scoring scale.
+        rows.clear()
     rows.sort(key=lambda row: (-row['match_score'], row['candidate_id']))
     recommendations = [dict(row, rank=i) for i, row in enumerate(rows[:max_results], 1)]
     quality = {'risk_id': 'R1', 'rejected_count': rejected,
-               'rule': 'at least one exact required-skill match'}
+               'rule': 'skill overlap and score within the skill-coverage ceiling'}
     a6.record_status([{'request_id': request_id, 'stage': 'A4 recruiter match support guardrail',
                        'state': 'completed', **quality}])
-    return {'request_id': request_id, 'job': job, 'recommendations': recommendations,
+    result = {'request_id': request_id, 'job': job, 'recommendations': recommendations,
             'model': next(iter(models)) if len(models) == 1 else ('mixed' if models else None),
             'matching_quality': quality,
             'note': 'Advisory only. Hiring decisions remain with the employer.'}
+
+    if mixed:
+        result['evaluation_warning'] = 'mixed_scoring_models'
+        result['note'] = 'Ranking paused. Different scoring engines were used. Retry with one scoring engine.'
+        a6.record_status([{'request_id': request_id, 'stage': 'A4 recruiter ranking',
+                           'state': 'failed', 'failure_category': 'mixed_scoring_models'}])
+    return result

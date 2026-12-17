@@ -26,7 +26,9 @@ and run in CI (`.github/workflows/tests.yml`).
 | A3.5 | Apply Recovery Instructions | 1.1.3.5 Recovery Control Component | `matching_service/prepare_matching_requests/a3_5_apply_recovery_instructions.py` | MRS.1.1.4 | `test_MRS_1_1_4_accepts_recovery_instructions` |
 | A3.5 | Apply Recovery Instructions | 1.1.3.5 Recovery Control Component | `matching_service/prepare_matching_requests/a3_5_apply_recovery_instructions.py` | MRS.1.4.5 | `test_MRS_1_4_5_applies_recovery_only_to_identified_request` |
 
-## Other first-level functions (implemented for UC.1; requirement tests not yet written)
+## Other first-level functions in UC.1
+
+The [product trace](implementation_trace.csv) distinguishes executable checks from system acceptance cases.
 
 | Function ID | Function | Asset (mechanism) | Module path | Requirement ID | Test name |
 |---|---|---|---|---|---|

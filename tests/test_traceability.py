@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def _trace_rows():
     rows = []
-    for line in (ROOT / "docs/traceability.md").read_text().splitlines():
+    for line in (ROOT / "docs/traceability.md").read_text(encoding="utf-8").splitlines():
         cells = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
         if len(cells) == 6 and re.fullmatch(r"A\d(\.\d)?", cells[0]):
             rows.append(dict(zip(["fid", "function", "asset", "module", "req", "test"], cells)))
@@ -36,7 +36,7 @@ def test_traceability_modules_carry_function_id():
 
 
 def test_contract_operations_match_routes():
-    contract = (ROOT / "contracts/api-v1.yaml").read_text()
+    contract = (ROOT / "contracts/api-v1.yaml").read_text(encoding="utf-8")
     in_contract = set(re.findall(r"operationId:\s*(\w+)", contract))
     in_code = {op for _method, _pattern, op, _handler in ROUTES}
     assert in_contract == in_code

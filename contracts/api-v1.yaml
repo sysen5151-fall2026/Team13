@@ -1240,6 +1240,10 @@ components:
         model:
           type: string
           nullable: true
+        evaluation_warning:
+          type: string
+          enum: [mixed_scoring_models]
+          description: Mixed engines prevent ranking. The recommendations array is empty.
         matching_quality:
           $ref: '#/components/schemas/MatchingQuality'
         note:

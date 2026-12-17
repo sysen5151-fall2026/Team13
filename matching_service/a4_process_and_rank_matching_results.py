@@ -56,12 +56,16 @@ def filter_supported_matches(matches: list[dict], jobs: list[dict], candidate: d
             continue
 
         # A high score alone cannot establish that a job matches the profile.
-        supported = False
-        for requirement in jobs_by_id[job_id].get("requirements") or []:
-            if isinstance(requirement, str) and requirement.strip().casefold() in candidate_skills:
-                supported = True
-                break
-        if supported:
+        required = [skill.strip().casefold() for skill in jobs_by_id[job_id].get("requirements") or []
+                    if isinstance(skill, str) and skill.strip()]
+        hits = sum(skill in candidate_skills for skill in required)
+        if not hits:
+            continue
+
+        # D4: use the reference scorer's most generous non-skill allowance.
+        # Exclude unsupported scores without changing or replacing a model score.
+        ceiling = round(70 * hits / len(required) + 30)
+        if score <= ceiling:
             accepted.append(match)
 
     return {"matches": accepted, "rejected_count": len(matches) - len(accepted)}

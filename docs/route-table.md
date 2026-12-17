@@ -1,15 +1,14 @@
-# Route Table (Lab Manual Ch 6)
+# TalentMatch entry points
 
-Product entry points mapped to the use cases they serve. Start the product with `python app.py`
-(web, http://127.0.0.1:8000) or `python app.py --cli JS-001` (terminal).
+The root page links to three workspaces. All JSON routes below use /api/v1. The full schema is in contracts/api-v1.yaml and the dispatcher is in job_seeker_interface/server.py.
 
-| Entry point | Method / command | Use case | Actor | First flow in | Last flow out | Handler |
-|---|---|---|---|---|---|---|
-| `/` | GET (browser) | UC.1 Job Seeker Obtains Ranked Job Recommendations | Job Seeker | — (page load) | — | `job_seeker_interface/static/index.html` |
-| `/api/v1/recommendations` | POST | UC.1 Job Seeker Obtains Ranked Job Recommendations | Job Seeker | 1 Recommendation Request | 7 Ranked Job Recommendations and Explanations | `matching_service.get_ranked_recommendations` |
-| `python app.py --cli <job_seeker_id>` | command line | UC.1 Job Seeker Obtains Ranked Job Recommendations | Job Seeker | 1 Recommendation Request | 7 Ranked Job Recommendations and Explanations | `job_seeker_interface.request_recommendations` |
-| `/api/v1/job-seekers` | GET | UC.1 (support: choose the requesting job seeker) | Job Seeker | — | — | `resume_profile.list_job_seekers` |
+| Page | Use case | Request | Result |
+|---|---|---|---|
+| /seeker | UC.1 | GET job-seekers, GET profiles/{id}, GET jobs, POST recommendations | Ranked job cards |
+| /seeker | UC.2 | Expand match details or compare selected cards in the browser | Skill and experience evidence |
+| /profile | UC.3 | POST profiles, POST profiles/{id}, POST profiles/{id}/reset | Local profile changes or restored seed |
+| /employer | UC.4 | GET jobs, POST candidate-recommendations with job_id | Ranked candidates |
+| /employer | UC.5 | Inspect or compare candidate cards in the browser | Candidate evidence |
+| /employer | UC.6 | POST candidate-recommendations with custom_job in place of job_id | Ranking for temporary criteria |
 
-Internal-flow operations of A3 (not user entry points) are listed in `contracts/api-v1.yaml`.
-
-Not yet implemented: UC.2–UC.6 (Employer / Recruiter and profile-maintenance use cases).
+The CLI supports UC.1 with `python3 app.py --cli JS-001`. The A3 operations use POST matching-requests/validate, /assemble and /construct. A6 supports GET matching-requests/{request_id}/status and POST matching-requests/{request_id}/recovery. History is process-local.
