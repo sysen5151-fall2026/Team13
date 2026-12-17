@@ -1,0 +1,317 @@
+[
+  {
+    "job_id": "J015",
+    "title": "Senior Data Analyst",
+    "company": "Maple Analytics",
+    "location": "Remote",
+    "requirements": [
+      "Python",
+      "SQL",
+      "Tableau",
+      "Statistics"
+    ],
+    "min_experience_years": 4
+  },
+  {
+    "job_id": "J016",
+    "title": "Reporting Analyst",
+    "company": "Harbor Insights",
+    "location": "Ithaca, NY",
+    "requirements": [
+      "SQL",
+      "Excel",
+      "Power BI"
+    ],
+    "min_experience_years": 1
+  },
+  {
+    "job_id": "J017",
+    "title": "Analytics Engineer",
+    "company": "Cedar Data",
+    "location": "New York, NY",
+    "requirements": [
+      "SQL",
+      "Python",
+      "dbt"
+    ],
+    "min_experience_years": 3
+  },
+  {
+    "job_id": "J018",
+    "title": "Customer Insights Analyst",
+    "company": "Willow Research",
+    "location": "Boston, MA",
+    "requirements": [
+      "Data Analysis",
+      "Statistics",
+      "Excel"
+    ],
+    "min_experience_years": 2
+  },
+  {
+    "job_id": "J019",
+    "title": "Junior Business Intelligence Analyst",
+    "company": "Elm Metrics",
+    "location": "Remote",
+    "requirements": [
+      "SQL",
+      "Tableau",
+      "Excel"
+    ],
+    "min_experience_years": 0
+  },
+  {
+    "job_id": "J020",
+    "title": "Full Stack Engineer",
+    "company": "Lakefront Software",
+    "location": "New York, NY",
+    "requirements": [
+      "Java",
+      "Spring",
+      "JavaScript",
+      "REST APIs"
+    ],
+    "min_experience_years": 4
+  },
+  {
+    "job_id": "J021",
+    "title": "Application Developer",
+    "company": "Orchard Systems",
+    "location": "Boston, MA",
+    "requirements": [
+      "Java",
+      "SQL",
+      "Testing"
+    ],
+    "min_experience_years": 1
+  },
+  {
+    "job_id": "J022",
+    "title": "Machine Learning Engineer",
+    "company": "Pine AI",
+    "location": "Seattle, WA",
+    "requirements": [
+      "Python",
+      "Machine Learning",
+      "PyTorch"
+    ],
+    "min_experience_years": 4
+  },
+  {
+    "job_id": "J023",
+    "title": "AI Engineer",
+    "company": "Juniper Intelligence",
+    "location": "Remote",
+    "requirements": [
+      "Python",
+      "LLM",
+      "Prompt Engineering"
+    ],
+    "min_experience_years": 2
+  },
+  {
+    "job_id": "J024",
+    "title": "Data Scientist",
+    "company": "Birch Labs",
+    "location": "Boston, MA",
+    "requirements": [
+      "Python",
+      "Statistics",
+      "Machine Learning",
+      "SQL"
+    ],
+    "min_experience_years": 3
+  },
+  {
+    "job_id": "J025",
+    "title": "Computer Vision Engineer",
+    "company": "Aspen Vision",
+    "location": "Seattle, WA",
+    "requirements": [
+      "Python",
+      "PyTorch",
+      "Computer Vision"
+    ],
+    "min_experience_years": 3
+  },
+  {
+    "job_id": "J026",
+    "title": "Product Manager",
+    "company": "Brook Product Studio",
+    "location": "New York, NY",
+    "requirements": [
+      "Product Management",
+      "Roadmapping",
+      "Stakeholder Management"
+    ],
+    "min_experience_years": 4
+  },
+  {
+    "job_id": "J027",
+    "title": "Business Analyst",
+    "company": "Stonebridge Consulting",
+    "location": "Ithaca, NY",
+    "requirements": [
+      "Excel",
+      "SQL",
+      "Business Analysis"
+    ],
+    "min_experience_years": 1
+  },
+  {
+    "job_id": "J028",
+    "title": "Product Analyst",
+    "company": "Meadow Digital",
+    "location": "Remote",
+    "requirements": [
+      "SQL",
+      "Data Analysis",
+      "A/B Testing"
+    ],
+    "min_experience_years": 2
+  },
+  {
+    "job_id": "J029",
+    "title": "Growth Analyst",
+    "company": "Fern Commerce",
+    "location": "Boston, MA",
+    "requirements": [
+      "SQL",
+      "Statistics",
+      "A/B Testing"
+    ],
+    "min_experience_years": 2
+  },
+  {
+    "job_id": "J030",
+    "title": "UI Designer",
+    "company": "Bluebird Design",
+    "location": "Remote",
+    "requirements": [
+      "Figma",
+      "Design Systems",
+      "Prototyping"
+    ],
+    "min_experience_years": 1
+  },
+  {
+    "job_id": "J031",
+    "title": "Demand Planner",
+    "company": "Oak Supply",
+    "location": "Chicago, IL",
+    "requirements": [
+      "Excel",
+      "Demand Forecasting",
+      "Inventory Management"
+    ],
+    "min_experience_years": 3
+  },
+  {
+    "job_id": "J032",
+    "title": "Supply Chain Analyst",
+    "company": "Fieldstone Logistics",
+    "location": "Boston, MA",
+    "requirements": [
+      "Excel",
+      "SQL",
+      "Demand Forecasting"
+    ],
+    "min_experience_years": 2
+  },
+  {
+    "job_id": "J033",
+    "title": "Operations Analyst",
+    "company": "Clover Operations",
+    "location": "Ithaca, NY",
+    "requirements": [
+      "Excel",
+      "SQL",
+      "Process Improvement"
+    ],
+    "min_experience_years": 2
+  },
+  {
+    "job_id": "J034",
+    "title": "Inventory Analyst",
+    "company": "Prairie Distribution",
+    "location": "Chicago, IL",
+    "requirements": [
+      "Excel",
+      "Inventory Management",
+      "Supply Chain"
+    ],
+    "min_experience_years": 1
+  },
+  {
+    "job_id": "J035",
+    "title": "Risk Analyst",
+    "company": "Silverleaf Finance",
+    "location": "New York, NY",
+    "requirements": [
+      "Python",
+      "Statistics",
+      "Risk Analysis"
+    ],
+    "min_experience_years": 3
+  },
+  {
+    "job_id": "J036",
+    "title": "Financial Analyst",
+    "company": "Copper Finance",
+    "location": "Chicago, IL",
+    "requirements": [
+      "Excel",
+      "Financial Modeling",
+      "Financial Analysis"
+    ],
+    "min_experience_years": 2
+  },
+  {
+    "job_id": "J037",
+    "title": "Junior Credit Risk Analyst",
+    "company": "Crest Financial",
+    "location": "Remote",
+    "requirements": [
+      "SQL",
+      "Statistics",
+      "Risk Analysis"
+    ],
+    "min_experience_years": 0
+  },
+  {
+    "job_id": "J038",
+    "title": "Quantitative Analyst",
+    "company": "Granite Capital",
+    "location": "New York, NY",
+    "requirements": [
+      "Python",
+      "Statistics",
+      "Financial Modeling"
+    ],
+    "min_experience_years": 4
+  },
+  {
+    "job_id": "J039",
+    "title": "Cloud Engineer",
+    "company": "Rainier Cloud",
+    "location": "Seattle, WA",
+    "requirements": [
+      "AWS",
+      "Docker",
+      "Kubernetes"
+    ],
+    "min_experience_years": 4
+  },
+  {
+    "job_id": "J040",
+    "title": "Cybersecurity Analyst",
+    "company": "Beacon Security",
+    "location": "New York, NY",
+    "requirements": [
+      "Network Security",
+      "Python",
+      "SIEM"
+    ],
+    "min_experience_years": 2
+  }
+]

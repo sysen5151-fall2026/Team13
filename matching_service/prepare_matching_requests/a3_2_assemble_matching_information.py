@@ -54,6 +54,46 @@ def assemble_matching_information(
         preferences["location"] = validated_recommendation_request["preferred_location"]
     candidate["preferences"] = preferences
 
+    # Optional strict filters requested by the job seeker.
+    # These filters constrain eligible jobs before X.4 scoring.
+    # They do not change the existing matching score formula.
+
+    strict_role = validated_recommendation_request.get(
+        "strict_role", False
+    )
+    strict_location = validated_recommendation_request.get(
+        "strict_location", False
+    )
+
+    role = (preferences.get("role") or "").strip().lower()
+    location = (preferences.get("location") or "").strip().lower()
+
+    if strict_role and not role:
+        raise MatchingRequestError(
+            "A3.2 assemble",
+            "invalid_filter",
+            "A preferred role is required for strict role filtering",
+        )
+
+    if strict_location and not location:
+        raise MatchingRequestError(
+            "A3.2 assemble",
+            "invalid_filter",
+            "A preferred location is required for strict location filtering",
+        )
+
+    if strict_role:
+        jobs = [
+            job for job in jobs
+            if role in (job.get("title") or "").lower()
+        ]
+
+    if strict_location:
+        jobs = [
+            job for job in jobs
+            if location == (job.get("location") or "").lower()
+        ]
+
     return {
         "request_id": validated_recommendation_request["request_id"],
         "candidate": candidate,
@@ -61,3 +101,4 @@ def assemble_matching_information(
         "max_results": validated_recommendation_request["max_results"],
         "preferences": preferences,
     }
+

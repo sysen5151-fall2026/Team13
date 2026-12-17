@@ -3,258 +3,103 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Job Matching Platform</title>
+<title>Job Seeker | AI Job Matching Platform</title>
 <style>
-  :root {
-    --bg: #f5f6f8; --panel: #ffffff; --ink: #1d2433; --muted: #5b6475; --line: #e2e5eb;
-    --accent: #1f6f78; --accent-soft: #e3f1f2; --ok: #2f7d4f; --ok-soft: #e4f3ea;
-    --bad: #b3412e; --bad-soft: #fbe9e5; --skip: #8a91a0; --skip-soft: #eef0f3;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-         color: var(--ink); background: var(--bg); }
-  header { background: var(--ink); color: #fff; padding: 18px 32px; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
-  header h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: .2px; }
-  header .uc { color: #b9c2d3; font-size: 14px; }
-  main { max-width: 1240px; margin: 0 auto; padding: 24px 32px 48px; }
-  .grid { display: grid; grid-template-columns: 340px 1fr; gap: 24px; align-items: start; }
-  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-  section.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; }
-  h2 { font-size: 16px; margin: 0 0 4px; }
-  .sub { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
-  label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
-  select, input[type=text], input[type=number] { width: 100%; padding: 9px 10px; border: 1px solid #cdd2db;
-         border-radius: 7px; font: inherit; background: #fff; }
-  .check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; font-size: 13px; color: var(--muted); }
-  .check input { margin-top: 3px; }
-  button { margin-top: 18px; width: 100%; padding: 11px; border: 0; border-radius: 7px; background: var(--accent);
-           color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
-  button:disabled { opacity: .6; cursor: wait; }
-  .rec { border: 1px solid var(--line); border-radius: 9px; padding: 14px 16px; margin-bottom: 12px; display: grid;
-         grid-template-columns: 34px 1fr 120px; gap: 12px; align-items: center; }
-  .rank { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
-          font-weight: 700; display: grid; place-items: center; }
-  .rec h3 { margin: 0; font-size: 15px; }
-  .rec .meta { color: var(--muted); font-size: 13px; }
-  .rec .why { font-size: 13px; margin-top: 6px; }
-  .score { text-align: right; font-weight: 700; font-size: 18px; color: var(--accent); }
-  .bar { height: 6px; background: var(--line); border-radius: 3px; margin-top: 6px; overflow: hidden; }
-  .bar span { display: block; height: 100%; background: var(--accent); }
-  .note { color: var(--muted); font-size: 12px; margin-top: 4px; }
-  .empty { color: var(--muted); padding: 28px 0; text-align: center; }
-  .model { font-size: 12px; color: var(--muted); }
-  .alert { background: var(--bad-soft); color: var(--bad); padding: 10px 12px; border-radius: 7px; font-size: 13px; }
-  .wide { margin-top: 24px; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-  .tab { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer; }
-  .tab.on { background: var(--ink); color: #fff; border-color: var(--ink); }
-  .pipe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
-  @media (max-width: 1000px) { .pipe { grid-template-columns: 1fr 1fr; } }
-  .step { border: 1px solid var(--line); border-radius: 9px; padding: 12px; background: #fff; display: flex; flex-direction: column; }
-  .step .id { font-weight: 700; color: var(--accent); font-size: 13px; }
-  .step .name { font-weight: 600; font-size: 14px; margin: 2px 0; }
-  .step .comp { color: var(--muted); font-size: 12px; }
-  .chip { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin: 8px 0 6px; align-self: flex-start; }
-  .chip.completed { background: var(--ok-soft); color: var(--ok); }
-  .chip.failed { background: var(--bad-soft); color: var(--bad); }
-  .chip.skipped { background: var(--skip-soft); color: var(--skip); }
-  .flow { font-size: 12px; color: var(--muted); }
-  details { margin-top: 6px; }
-  summary { font-size: 12px; cursor: pointer; color: var(--accent); }
-  pre { background: #f2f4f7; border-radius: 6px; padding: 8px; font-size: 11px; max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; font-size: 12px; }
-  td.n { font-weight: 700; color: var(--accent); width: 46px; }
+:root{--ink:#172636;--muted:#586677;--accent:#1f6f78;--line:#dfe6ec;--bg:#f3f6f9;--soft:#e7f2f3;--ok:#236b4a;--warn:#92591b;--bad:#a33e31}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}header{background:var(--ink);color:white;padding:19px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header h1{font-size:20px;margin:0}.role-nav{display:flex;gap:8px;flex-wrap:wrap}.role-nav a{color:#e5edf4;text-decoration:none;border:1px solid #566173;border-radius:7px;padding:8px 14px;font-weight:600;font-size:14px}.role-nav a[aria-current=page]{background:var(--accent);border-color:var(--accent)}main{max-width:1260px;margin:auto;padding:30px 28px 48px}.eyebrow{font-size:12px;font-weight:700;letter-spacing:1.4px;color:var(--accent);text-transform:uppercase}h1.hero{font-size:32px;line-height:1.2;margin:8px 0}p.sub{color:var(--muted);margin:6px 0 20px;font-size:14px}.grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:22px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:22px}h2{font-size:19px;margin:0 0 5px}label{display:block;font-size:13px;font-weight:650;margin:15px 0 6px}input,select{width:100%;border:1px solid #c8d2dc;border-radius:8px;padding:10px;font:inherit;background:white;color:var(--ink)}button{font:inherit;cursor:pointer;border-radius:8px;border:0}button.primary{width:100%;margin-top:20px;padding:12px;color:white;background:var(--accent);font-weight:650}button:disabled{opacity:.6;cursor:not-allowed}a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #58a3b0;outline-offset:3px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 17px}.stat{background:#f5f8fa;border:1px solid var(--line);border-radius:9px;padding:12px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:25px;color:var(--accent)}.rec{border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px;overflow-wrap:anywhere}.rec:last-child{margin-bottom:0}.rec-head{display:flex;align-items:center;gap:12px}.rank{background:var(--soft);color:var(--accent);border-radius:8px;min-width:32px;height:32px;display:grid;place-items:center;font-weight:700}.job-info{flex:1;min-width:0}.job-info h3{font-size:17px;margin:0}.meta,.note,.model{color:var(--muted);font-size:12px}.why{font-size:14px;margin:12px 0}.ring{width:72px;height:72px;flex-shrink:0;position:relative;display:grid;place-items:center}.ring svg{width:100%;height:100%;position:absolute;inset:0}.ring strong{font-size:17px;color:var(--accent);position:relative}.tags{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}.tag{font-size:12px;border-radius:5px;padding:4px 8px;background:#edf1f5}.tag.ok{color:var(--ok);background:#e7f3eb}.tag.gap{color:var(--warn);background:#fff2df}details{border-top:1px solid var(--line);margin-top:14px;padding-top:11px}summary{cursor:pointer;font-weight:650;color:var(--accent);font-size:14px}.detail-body{padding:8px 0 0}h4{font-size:14px;margin:15px 0 9px}.metric{margin:10px 0}.metric-label{display:flex;justify-content:space-between;gap:12px;font-size:13px}.track{height:7px;border-radius:9px;background:#e5ebef;overflow:hidden;margin:6px 0}.fill{height:100%;background:var(--accent);border-radius:9px}.fact{padding:9px 0;border-bottom:1px solid #edf1f4;font-size:13px}.tip{background:#f4f7fa;border-radius:8px;padding:12px;margin:12px 0;font-size:13px}.alert{background:#fff0ed;color:var(--bad);padding:12px;border-radius:8px;margin-bottom:12px;font-size:13px}.empty{padding:38px 8px;text-align:center;color:var(--muted)}.disclaimer{border-top:1px solid var(--line);padding-top:14px;margin-top:20px;font-size:12px;color:var(--muted)}.status{font-size:12px;color:var(--muted);margin-top:12px}@media(max-width:850px){.grid{grid-template-columns:1fr}}@media(max-width:480px){header,main{padding:16px}.panel{padding:14px}.rec{padding:12px}.ring{width:60px;height:60px}.stat{padding:8px}.stat strong{font-size:20px}h1.hero{font-size:26px}.rec-head{gap:8px}}
+
+.compare-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px;background:#f5f8fa;border:1px solid var(--line);border-radius:9px}.compare-toolbar button,.compare-clear{background:var(--accent);color:white;padding:8px 14px;font-weight:600;border:0;border-radius:7px}.compare-choice{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer}.compare-choice input{width:17px;height:17px;accent-color:var(--accent);margin:0}.compare-view{margin:0 0 18px;border:1px solid var(--line);border-radius:10px;padding:14px;background:white}.compare-scroll{overflow-x:auto}.compare-table{width:100%;border-collapse:collapse;font-size:13px;table-layout:auto}.compare-table th,.compare-table td{padding:10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);min-width:125px;overflow-wrap:anywhere}.compare-table th{background:#f5f8fa}.compare-table th:first-child,.compare-table td:first-child{min-width:110px;font-weight:600}.compare-view h3{margin:0 0 10px;font-size:17px}.compare-view[hidden]{display:none}.compare-clear{background:#536474;margin-top:10px}.compare-toolbar button:disabled{opacity:.5;cursor:not-allowed}
+
+.profile-preview{margin:12px 0;padding:12px;background:#f5f8fa;border:1px solid var(--line);border-radius:9px}.profile-preview strong{display:block}.profile-preview a{color:var(--accent);font-size:13px}.help{font-size:12px;color:var(--muted);margin:5px 0}.filter-option{display:flex;align-items:center;gap:8px;font-weight:500;margin:8px 0}.filter-option input{width:17px;height:17px;accent-color:var(--accent);margin:0}.secondary{background:white;border:1px solid var(--line);color:var(--accent);padding:9px 12px;width:100%;margin-top:10px;font-weight:600}.filter-summary{padding:14px;background:#f5f8fa;border:1px solid var(--line);border-radius:10px;margin-bottom:16px}.filter-bar{height:12px;display:flex;overflow:hidden;border-radius:6px;background:#e5ebef;margin:10px 0}.filter-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}.filter-legend span{display:flex;align-items:center;gap:5px}.swatch{width:10px;height:10px;border-radius:2px;display:inline-block}.filter-summary h3{margin:0 0 8px;font-size:15px}.filter-summary .stats{margin-bottom:8px}
+
+/* Workspace refinement */
+body{background:#f4f6f8}header{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);padding:18px max(24px,calc((100vw - 1260px)/2))}header h1{letter-spacing:-.6px;white-space:nowrap}.role-nav a{color:var(--muted);border-color:transparent}.role-nav a[aria-current=page]{color:var(--accent);background:var(--soft);border-color:transparent}.role-nav a:hover{background:var(--soft);color:var(--accent)}main{padding-top:38px}.hero{letter-spacing:-1px}.panel{box-shadow:0 3px 14px #17263608}.grid{grid-template-columns:310px minmax(0,1fr);gap:24px}.grid>section:first-child{position:sticky;top:20px}.profile-preview{background:#eff6f6;border-color:#d9e8e8}.profile-preview strong{font-size:16px}.filter-summary{background:white;padding:18px}.filter-summary h3{font-size:17px}.insight-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.insight-stats .stat{background:#f7f9fa}.insight-stats .stat strong{font-size:24px}.insight-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;margin:14px 0}.insight-legend span{display:flex;align-items:center;gap:8px;font-size:12px}.insight-legend b{margin-left:auto;font-variant-numeric:tabular-nums}.section-title{font-size:18px;margin:24px 0 10px}.outcome-panel{margin-top:24px;border:1px solid var(--line);padding:16px;border-radius:12px}.outcome-panel>summary{font-size:16px;color:var(--ink)}.outcome-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0}.outcome-card{padding:14px 0;border-top:1px solid var(--line)}.outcome-head{display:flex;align-items:flex-start;gap:12px;justify-content:space-between}.outcome-head h4{margin:0;font-size:15px}.outcome-label{font-size:12px;font-weight:650;white-space:normal;text-align:right}.outcome-card p{margin:6px 0}.outcome-card details{margin:8px 0 0;padding-top:8px}.rec:hover{border-color:#a8c6c9}.notice{background:#edf5f5;border:1px solid #d8e8e8;border-radius:8px;padding:10px 12px;font-size:13px;color:#245a60;margin:10px 0}.warning{background:#fff5e7;color:#825014;border:1px solid #f0ddbc}.footer{max-width:1260px;margin:auto;padding:0 28px 24px;font-size:12px;color:var(--muted)}.candidate-count{font-size:12px;color:var(--muted);margin:5px 0}.outcome-list{max-height:650px;overflow:auto;padding-right:5px}.outcome-more{margin:10px 0}.outcome-more button{padding:8px 12px;border:1px solid var(--line);background:white;color:var(--accent)}.sub{line-height:1.6}.hero-kicker{display:inline-block;background:var(--soft);border-radius:5px;padding:4px 9px;font-size:11px;letter-spacing:1px}.panel>h2{letter-spacing:-.35px} @media(max-width:850px){.grid{grid-template-columns:1fr}.grid>section:first-child{position:static}} @media(max-width:550px){.insight-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.insight-legend,.outcome-tools{grid-template-columns:1fr}.outcome-head{flex-wrap:wrap}.footer{padding:0 16px 20px}header h1{white-space:normal}}
+
+/* Rank-first layout: compact, always-visible technical report. */
+.filter-summary{margin-top:24px;margin-bottom:0;padding:14px}.insight-stats .stat{padding:8px 10px}.insight-stats .stat strong{font-size:20px}.insight-legend{gap:4px 14px;margin:8px 0}.filter-summary .notice{padding:7px 10px}.filter-summary h4{margin:10px 0 6px}.outcome-panel>.section-title{margin:0 0 6px}.outcome-list{max-height:340px}.section-title{margin:12px 0 6px}.outcome-panel{margin-bottom:18px}
+ .search-mode{border:0;padding:0;margin:12px 0 18px;min-width:0}.search-mode legend{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}.mode-option{display:flex;align-items:flex-start;gap:9px;border:1px solid var(--line);border-radius:8px;padding:10px;margin:6px 0;cursor:pointer}.mode-option:has(input:checked){border-color:var(--accent);background:var(--soft)}.mode-option input{width:16px;height:16px;flex-shrink:0;margin:3px 0 0;accent-color:var(--accent)}.mode-option strong{display:block;font-size:13px}.mode-option small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:3px}
+.tm-header{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid #dbe4e5;color:#162b35;padding:0}.tm-nav{max-width:1280px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 28px;min-height:68px}.tm-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#162b35;white-space:nowrap}.tm-brand>svg{width:39px;height:39px}.tm-brand b{display:block;font-size:20px;letter-spacing:-.7px;line-height:1.1}.tm-brand small{display:block;font-size:10px;color:#657579;font-weight:500;margin-top:4px}.tm-links{display:flex;gap:5px;align-self:stretch;align-items:stretch;flex-wrap:wrap}.tm-links a{display:flex;align-items:center;gap:7px;padding:12px 14px;text-decoration:none;color:#52646a;font-size:14px;font-weight:650;border-bottom:3px solid transparent}.tm-links a svg{width:17px;height:17px}.tm-links a:hover{background:#f1f7f5;color:#17665e}.tm-links a[aria-current=page]{color:#17665e;border-bottom-color:#17665e;background:#f2f8f6}.tm-demo{font-size:11px;font-weight:650;color:#64767b;white-space:nowrap}.tm-demo:before{content:"";display:inline-block;width:7px;height:7px;background:#258477;border-radius:50%;margin-right:7px}@media(max-width:900px){.tm-nav{flex-wrap:wrap;gap:0;padding:12px 20px 0}.tm-links{order:3;width:100%;margin-top:8px}.tm-links a{padding:10px 12px}.tm-demo{margin-left:auto}}@media(max-width:460px){.tm-links a{font-size:12px;padding:9px 7px;gap:4px}.tm-links a svg{width:14px;height:14px}.tm-demo{display:none}}
+
+/* TalentMatch shared light workspace theme */
+:root{--ink:#162b35;--muted:#52646a;--accent:#17665e;--line:#dce5e7;--bg:#f7f9fa;--soft:#e6f3ee}
+body{background:var(--bg);font-size:14px;line-height:1.45} .tm-header{display:block;padding:0;position:sticky;top:0;z-index:30}.tm-brand>svg{width:36px;height:36px}
+main{max-width:1280px;padding:22px 28px 36px}h1.hero{font-size:30px;letter-spacing:-.9px;margin:5px 0 6px;line-height:1.18}.eyebrow{font-size:10px;letter-spacing:1.1px}.hero-kicker{padding:3px 7px}p.sub{font-size:13px;margin:5px 0 14px;line-height:1.45}.grid{grid-template-columns:310px minmax(0,1fr);gap:18px}.panel{padding:18px;border-radius:14px;box-shadow:0 3px 12px #173b4009}.panel>h2{font-size:18px;letter-spacing:-.35px;margin:0 0 4px}label{font-size:12px;margin:10px 0 5px}input:not([type=radio]):not([type=checkbox]),select,textarea{font-size:14px;padding:8px 10px;border-color:#cbd8da;border-radius:8px}button.primary{padding:10px 12px;margin-top:12px;font-size:14px}button.secondary,.secondary{padding:8px 10px;font-size:13px}button:not(:disabled),.link{transition:background .15s,border-color .15s}button.primary:not(:disabled):hover{background:#104c46}.grid>section:first-child{position:static;top:auto}.rec{padding:14px;margin-bottom:10px;border-radius:12px}.rec-head{gap:10px}.job-info h3{font-size:16px}.rank{min-width:28px;height:28px}.ring{width:58px;height:58px}.ring strong{font-size:15px}.why{font-size:13px;margin:7px 0}.tags{margin:6px 0;gap:5px}.tag{font-size:11px;padding:3px 7px}.rec details{margin-top:8px;padding-top:7px}.rec summary{font-size:13px}.rec .note,.rec .meta,.rec .disclaimer{font-size:11px;line-height:1.4}.rec .disclaimer{margin-top:8px;padding-top:7px}.rec label{margin:7px 0 0}.stat{padding:9px 11px;background:#f8faf9;border-color:var(--line)}.stat strong{font-size:22px}.stat small{font-size:11px}.stats{gap:8px;margin-bottom:12px}.tip,.profile-preview,.job-summary{background:#f5f9f8;border-color:#dce8e5}.disclaimer{margin-top:13px;padding-top:10px;font-size:11px}.footer{max-width:1280px;margin:auto;padding:12px 28px 20px;font-size:11px}.help,.note,.status,.candidate-count,.muted-help{font-size:12px}.mode-option{padding:7px 8px;margin:5px 0;gap:7px}.mode-option small{font-size:11px;line-height:1.35}.mode-option strong{font-size:12px}.search-mode{margin:7px 0 10px}.search-mode legend{font-size:11px}.mode-picker{margin:9px 0}.mode-picker label{padding:8px;font-size:12px}.profile-preview{padding:10px;margin:9px 0}.qualification{margin:8px 0;padding:8px 0}.overview{padding:13px;margin-top:16px}.overview .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.overview .stat strong{font-size:21px}.job-summary{padding:12px}.guide{gap:10px;margin-bottom:16px}.guide div{padding:10px 12px}.guide p{font-size:12px;margin:3px 0}.profile-hero{padding:14px;background:#f5f9f8;margin-bottom:16px}.profile-hero .identity{margin-bottom:10px}.profile-hero .stats{margin-bottom:8px}.profile-hero .stat strong{font-size:21px}.avatar{width:48px;height:48px;font-size:18px}.actions{gap:8px;margin-top:14px}.actions button,.actions .link{padding:9px 12px;font-size:13px}hr{margin:16px 0}.skill-add button{font-size:13px}.outcome-panel{padding:13px}.outcome-list{max-height:380px}.filter-summary{margin-top:16px}.section-title{font-size:17px}.compare-toolbar,.compare-bar{padding:9px 12px}a:focus-visible,button:focus-visible{outline:3px solid #62a99c;outline-offset:3px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.overview .stats{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:18px 20px 28px}}@media(max-width:550px){main{padding:14px}.panel{padding:13px}.guide,.profile-hero .stats{grid-template-columns:1fr}h1.hero{font-size:25px}.tm-links a{padding:9px 7px}.overview .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-</head>
+<style>
+.search-action{position:sticky;bottom:0;background:#fff;padding:5px 0 9px;z-index:2;border-top:1px solid var(--line);margin-top:10px}.search-action button.primary{margin:0}.quick-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.quick-fact{background:#f7f9f9;border:1px solid var(--line);border-radius:8px;padding:9px;display:flex;flex-direction:column;gap:3px}.quick-fact small{color:var(--muted);font-size:11px}.quick-fact strong{font-size:13px}.quick-fact .metric{margin:0}.quick-fact .metric-label{font-size:11px}.fact-ok{color:#236b4a;font-size:12px}.fact-gap{color:#92591b;font-size:12px}.distribution-chart{display:flex;align-items:center;gap:20px;margin:14px 0}.outcome-donut{width:130px;height:130px;flex:0 0 130px;border-radius:50%;display:grid;place-items:center;background:#e5ebed}.donut-center{width:94px;height:94px;border-radius:50%;background:white;display:flex;flex-direction:column;align-items:center;justify-content:center}.donut-center strong{font-size:24px}.donut-center small{font-size:11px;color:var(--muted)}.distribution-chart .insight-legend{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.batch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}.batch-tile{border:1px solid var(--line);background:#f7faf9;border-radius:8px;padding:9px;display:grid;gap:2px;font-size:12px}.outcome-tools{grid-template-columns: minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}.rec .why{margin:5px 0}.profile-preview .tags{margin:4px 0}.profile-preview p{margin:4px 0}.mode-option{padding:6px 8px}.compare-choice{display:flex;align-items:center;gap:6px}@media(max-width:700px){.distribution-chart{flex-wrap:wrap}.distribution-chart .insight-legend{grid-template-columns:1fr}.outcome-tools{grid-template-columns:1fr}.quick-facts{grid-template-columns:1fr}.search-action{position:static}}
+
+/* Readable compact result cards */
+.rec .job-info h3{font-size:21px;line-height:1.25;letter-spacing:-.35px}.rec .meta{font-size:14px;line-height:1.45}.rec .why{font-size:15px;line-height:1.5;margin:9px 0}.rec .tag{font-size:13px;padding:4px 8px}.rec summary,.rec label{font-size:14px}.rec .note,.rec .disclaimer{font-size:12px}.rec .ring{width:66px;height:66px}.rec .ring strong{font-size:17px}.rec .metric-label,.rec .fact{font-size:14px}.rec .rank-label{font-size:13px}.panel>h2{font-size:20px}p.sub{font-size:14px}label{font-size:13px}.mode-option strong{font-size:13px}.mode-option small{font-size:12px}
+
+.rec .quick-facts{display:flex;flex-direction:column;gap:9px;margin:10px 0 6px}.rec .quick-fact{background:transparent;border:0;border-radius:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}.rec .quick-fact small{font-size:14px;font-weight:600;color:var(--ink)}.rec .quick-fact strong{font-size:14px}.rec .quick-fact .metric{grid-column:1/-1;margin:0}.rec .quick-fact .metric-label{font-size:13px}.rec .quick-fact:last-child{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 0 3px;border-top:1px solid var(--line)}.rec .quick-fact:last-child span{margin-left:auto;font-size:13px}.rec .quick-fact:last-child strong{font-weight:600}
+</style></head>
 <body>
-<header>
-  <h1>AI Job Matching Platform</h1>
-  <span class="uc">UC.1 · Job Seeker Obtains Ranked Job Recommendations</span>
-</header>
+<header class="tm-header"><nav class="tm-nav" aria-label="Main navigation"><a class="tm-brand" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#173b40"/><path d="M10 11 20 20 30 11M10 29 20 20 30 29" fill="none" stroke="#83d5c3" stroke-width="2"/><g fill="white"><circle cx="10" cy="11" r="3"/><circle cx="10" cy="29" r="3"/><circle cx="30" cy="11" r="3"/><circle cx="30" cy="29" r="3"/><circle cx="20" cy="20" r="3.5"/></g></svg><span><b>TalentMatch</b><small>Explainable AI matching</small></span></a><div class="tm-links"><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z M9 20v-7h6v7"/></svg>Home</a><a href="/seeker" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 13h18M10 13v2h4v-2"/></svg>Find Jobs</a><a href="/employer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M16 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 4 5v2"/></svg>Find Talent</a><a href="/profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>My Profile</a></div><span class="tm-demo">Demo workspace</span></nav></header>
 <main>
-  <div class="grid">
-    <section class="panel">
-      <h2>Recommendation request</h2>
-      <p class="sub">Flow 1 · sent by the Job Seeker to the platform</p>
-      <form id="form">
-        <label for="seeker">Job seeker</label>
-        <select id="seeker"></select>
-        <label for="role">Preferred role</label>
-        <input id="role" type="text" placeholder="Use profile preference">
-        <label for="loc">Preferred location</label>
-        <input id="loc" type="text" placeholder="Use profile preference">
-        <label for="max">Number of recommendations</label>
-        <input id="max" type="number" min="1" max="10" value="3">
-        <label class="check"><input id="extended" type="checkbox">
-          <span>Use the extended listing feed (14 jobs). This exceeds the AI request size limit and shows A3.4 status reporting and A3.5 recovery.</span></label>
-        <button id="go" type="submit">Get recommendations</button>
-      </form>
-    </section>
-
-    <section class="panel">
-      <h2>Ranked job recommendations</h2>
-      <p class="sub">Flow 7 · returned to the Job Seeker <span id="model" class="model"></span></p>
-      <div id="results"><div class="empty">Submit a request to see recommendations.</div></div>
-    </section>
-  </div>
-
-  <section class="panel wide">
-    <h2>Inside A3 Prepare Matching Requests</h2>
-    <p class="sub">Second-level IDEF0 · each step is performed by one component of 1.1.3 Matching Request Subsystem</p>
-    <div id="attempts" class="tabs"></div>
-    <div id="pipe" class="pipe"><div class="empty" style="grid-column: 1/-1">No request yet.</div></div>
-  </section>
-
-  <section class="panel wide">
-    <h2>UC.1 information-flow trace</h2>
-    <p class="sub">Numbered as in the Innoslate UC.1 trace</p>
-    <div id="trace"><div class="empty">No request yet.</div></div>
-  </section>
-</main>
-
+<div class="eyebrow hero-kicker">Career workspace / Synthetic demo</div><h1 class="hero">Discover your next opportunity</h1><p class="sub">Explore personalized job matches, understand your qualifications, and identify skill gaps.</p>
+<div class="grid">
+<section class="panel"><h2>Search preferences</h2><p class="sub">Choose a sample profile and tailor your search.</p>
+<form id="form"><label for="candidate-search">Find a candidate profile</label><input id="candidate-search" type="search" placeholder="Search name or candidate ID" autocomplete="off"><div id="candidate-count" class="candidate-count" aria-live="polite"></div><label for="seeker">Job seeker</label><select id="seeker" required></select>
+<div id="profile-preview" class="profile-preview" aria-live="polite">Loading profile…</div>
+<label for="role">Preferred role</label><input id="role" type="text" list="role-options" placeholder="Use saved preference" autocomplete="off"><datalist id="role-options"></datalist><p class="help">Offline scoring: up to 10 points for a matching role.</p>
+<fieldset class="search-mode"><legend>Role search mode</legend><label class="mode-option"><input id="soft-role" name="role-mode" type="radio" value="soft" checked><span><strong>Explore broader opportunities</strong><small>Include other roles that fit your skills and experience.</small></span></label><label class="mode-option"><input id="strict-role" name="role-mode" type="radio" value="strict"><span><strong>Only show preferred roles</strong><small>Job titles must contain your preferred role.</small></span></label></fieldset>
+<label for="loc">Preferred location</label><select id="loc"><option value="">Use saved preference</option></select><p class="help">Offline scoring: 5 points for a matching location.</p>
+<fieldset class="search-mode"><legend>Location search mode</legend><label class="mode-option"><input id="soft-location" name="location-mode" type="radio" value="soft" checked><span><strong>Include other locations</strong><small>Consider other locations while favoring your preference.</small></span></label><label class="mode-option"><input id="strict-location" name="location-mode" type="radio" value="strict"><span><strong>Only show preferred location</strong><small>Only jobs in the selected location are eligible.</small></span></label></fieldset>
+<button class="secondary" id="reset-preferences" type="button" disabled>Restore saved preferences</button>
+<label for="max">Number of recommendations</label><input id="max" type="number" min="1" max="10" value="3" required><div class="search-action"><button class="primary" id="go" type="submit" disabled>Find my matches</button></div></form><div id="profile-status" class="status" role="status">Loading sample profiles…</div><div class="disclaimer">Demo profiles and job listings are sample data. Recommendations support your decisions; they do not determine hiring outcomes.</div></section>
+<section class="panel"><h2>Ranked job recommendations</h2><p class="sub">Review matching evidence for each opportunity. <span id="model" class="model"></span></p><div id="results" aria-live="polite"><div class="empty">Submit a request to see recommendations.</div></div></section>
+</div></main><footer class="footer">Team 13 · AI Job Matching Platform · Synthetic demonstration data · Recommendations are advisory, not hiring probabilities or decisions.</footer>
 <script>
-const STEPS = [
-  { id: "A3.1", name: "Receive Recommendation Requests", comp: "1.1.3.1 Request Intake Component",
-    stage: "A3.1 receive", flowIn: "1 Recommendation Request", flowOut: "1.1 Validated Recommendation Request" },
-  { id: "A3.2", name: "Assemble Matching Information", comp: "1.1.3.2 Matching Data Assembly Component",
-    stage: "A3.2 assemble", flowIn: "1.1 + 2 Candidate and Job Information + 4 Current Job Listings", flowOut: "4.1 Assembled Matching Information" },
-  { id: "A3.3", name: "Construct Structured Matching Requests", comp: "1.1.3.3 Request Construction Component",
-    stage: "A3.3 construct", flowIn: "4.1 (+ Recovery Execution Control)", flowOut: "5 Structured Matching Request" },
-  { id: "A3.4", name: "Report Matching Request Status", comp: "1.1.3.4 Status Reporting Component",
-    stage: null, flowIn: "status from A3.1–A3.3", flowOut: "Matching Request Status → A6" },
-  { id: "A3.5", name: "Apply Recovery Instructions", comp: "1.1.3.5 Recovery Control Component",
-    stage: "A3.5 recovery", flowIn: "Recovery Instructions ← A6", flowOut: "Recovery Execution Control → A3.3" },
-];
+'use strict';
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+const pct=n=>Math.max(0,Math.min(100,Number(n)||0));
+const fmt=n=>Number.isFinite(Number(n))?Number(Number(n).toFixed(2)).toString():'—';
+let activeProfile=null, profileSequence=0, busy=false, catalogReady=false, candidateCatalog=[];
+const storageKey='matching.selectedCandidate';
+function remember(id){try{localStorage.setItem(storageKey,id);}catch(e){}}
+function remembered(){try{return localStorage.getItem(storageKey)||'';}catch(e){return '';}}
+function controls(){const ready=!!activeProfile&&!busy&&catalogReady;$('go').disabled=!ready;$('reset-preferences').disabled=!activeProfile||busy;for(const id of ['candidate-search','seeker','role','loc','strict-role','soft-role','strict-location','soft-location','max'])$(id).disabled=busy;}
+async function getJSON(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
+function setLocation(value){const select=$('loc');for(const o of [...select.options])if(o.dataset.saved) o.remove();if(value&&!Array.from(select.options).some(o=>o.value===value)){const o=el('option',null,value+' (saved preference)');o.value=value;o.dataset.saved='1';select.append(o);}select.value=value||'';}
+function resetPreferences(){if(!activeProfile)return;const p=activeProfile.preferences||{};$('role').value=p.role||'';setLocation(p.location||'');$('soft-role').checked=true;$('soft-location').checked=true;clearStaleResults();}
+async function loadProfile(){const id=$('seeker').value,seq=++profileSequence;activeProfile=null;controls();$('profile-preview').textContent='Loading profile…';$('results').replaceChildren(el('div','empty','Submit a request to see recommendations.'));$('model').textContent='';if(!id)return;try{const data=await getJSON('/api/v1/profiles/'+encodeURIComponent(id));if(seq!==profileSequence)return;const p=data.profile;if(!p||p.job_seeker_id!==id)throw new Error('Invalid profile');activeProfile=p;remember(id);const box=$('profile-preview');box.replaceChildren(el('strong',null,p.name),el('div','meta',`${p.job_seeker_id} · ${p.experience_years} years of experience`),el('p','help',`Saved preferences: ${p.preferences?.role||'Not set'} · ${p.preferences?.location||'Not set'}`));const tags=el('div','tags');for(const skill of p.skills||[])tags.append(el('span','tag',skill));box.append(tags);const link=el('a',null,'Manage profile');link.href='/profile?candidate='+encodeURIComponent(id);box.append(link);resetPreferences();$('profile-status').textContent='Profile loaded. Search changes apply only to this request.';}catch(e){if(seq===profileSequence){$('profile-preview').textContent='Unable to load candidate profile.';$('profile-status').textContent='Refresh the page to retry.';}}finally{if(seq===profileSequence)controls();}}
+async function loadSeekers(){try{const [data,catalog]=await Promise.all([getJSON('/api/v1/job-seekers'),getJSON('/api/v1/jobs')]);if(!Array.isArray(data.job_seekers)||!Array.isArray(catalog.jobs))throw new Error('Invalid API response');candidateCatalog=data.job_seekers;renderCandidateOptions('');for(const role of [...new Set(catalog.jobs.map(j=>j.title).filter(Boolean))].sort()){const o=el('option');o.value=role;$('role-options').append(o);}for(const loc of [...new Set(catalog.jobs.map(j=>j.location).filter(Boolean))].sort()){const o=el('option',null,loc);o.value=loc;$('loc').append(o);}catalogReady=true;const wanted=new URLSearchParams(location.search).get('candidate')||remembered();if(data.job_seekers.some(s=>s.job_seeker_id===wanted))$('seeker').value=wanted;if(data.job_seekers.length)await loadProfile();else $('profile-status').textContent='No sample profiles available.';}catch(e){$('profile-status').textContent='Unable to load profiles or jobs. Refresh the page to retry.';controls();}}
+function renderCandidateOptions(query){const select=$('seeker'),previous=select.value,term=query.trim().toLowerCase();const found=candidateCatalog.filter(c=>`${c.job_seeker_id} ${c.name}`.toLowerCase().includes(term));select.replaceChildren();const active=candidateCatalog.find(c=>c.job_seeker_id===previous);if(active&&!found.some(c=>c.job_seeker_id===previous)){const o=el('option',null,`${active.job_seeker_id} · ${active.name} (current)`);o.value=previous;select.append(o);}for(const c of found){const o=el('option',null,`${c.job_seeker_id} · ${c.name}`);o.value=c.job_seeker_id;select.append(o);}if(previous&&Array.from(select.options).some(o=>o.value===previous))select.value=previous;$('candidate-count').textContent=`${found.length} of ${candidateCatalog.length} profiles${active&&!found.some(c=>c.job_seeker_id===previous)?' · current selection retained':''}`;}
+$('candidate-search').addEventListener('input',()=>renderCandidateOptions($('candidate-search').value));
+$('seeker').addEventListener('change',loadProfile);$('reset-preferences').addEventListener('click',resetPreferences);
+function clearStaleResults(){if(busy)return;$('model').textContent='';$('results').replaceChildren(el('div','empty','Search preferences updated. Select Find my matches to refresh your recommendations.'));}
+for(const id of ['role','loc','strict-role','soft-role','strict-location','soft-location','max'])$(id).addEventListener('input',()=>{if(id==='role'&& !$('role').value.trim()&&!activeProfile?.preferences?.role)$('soft-role').checked=true;if(id==='loc'&&!$('loc').value&&!activeProfile?.preferences?.location)$('soft-location').checked=true;clearStaleResults();});
+function renderFiltering(res,box){if(res.recommendation_insights&&res.batch_summary){renderOverview(res,box);return;}const s=res.filtering_summary;if(!s)return;const panel=el('section','filter-summary');panel.append(el('h3',null,'Search results overview'));const stats=el('div','stats'),n=res.recommendations.length;for(const [label,value] of [['Available jobs',s.total_jobs],['Eligible jobs',s.eligible_jobs],['Recommended',n]]){const item=el('div','stat');item.append(el('small',null,label),el('strong',null,value));stats.append(item);}panel.append(stats);const groups=[['Recommended',n,'#1f6f78'],['Submitted, not recommended',Math.max(0,s.submitted_jobs-n),'#d6ab63'],['Eligible, not submitted',s.not_submitted_jobs,'#8098b4'],['Excluded by strict filters',s.excluded_by_filters,'#9ca3af']];const bar=el('div','filter-bar'),legend=el('div','filter-legend');for(const [label,count,color] of groups){if(count>0){const segment=el('div');segment.style.width=`${100*count/Math.max(1,s.total_jobs)}%`;segment.style.background=color;bar.append(segment);}const item=el('span'),sw=el('i','swatch');sw.style.background=color;item.append(sw,document.createTextNode(`${label}: ${count}`));legend.append(item);}panel.append(bar,legend);const p=s.effective_preferences||{};panel.append(el('p','help',`Effective preferences: ${p.role||'Not set'} · ${p.location||'Not set'} | ${[s.strict_role?'Strict role':'',s.strict_location?'Strict location':''].filter(Boolean).join(' + ')||'Soft preferences only'}`));box.append(panel);}
+const outcomeStyles={recommended:['Recommended','#1f6f78'],outside_top_k:['Outside Top-K','#779ab9'],below_threshold:['Below threshold','#c89c56'],excluded_by_filters:['Excluded by filters','#8795a5'],unsupported_match:['Insufficient evidence','#b65d54'],not_evaluated:['Not evaluated','#a59788'],ranking_withheld:['Ranking withheld','#9275b4']};
+function renderOverview(res,box){const s=res.filtering_summary,b=res.batch_summary,i=res.recommendation_insights;const panel=el('section','filter-summary');panel.append(el('h3',null,'Matching overview · Technical report'),el('p','help','Synthetic demo dataset · Actual results for this request'));const stats=el('div','stats insight-stats');for(const [label,value] of [['Available jobs',s.total_jobs],['Eligible jobs',s.eligible_jobs],['Evaluated jobs',b.evaluated_jobs],['Coverage',b.coverage_pct==null?'N/A':`${fmt(b.coverage_pct)}%`],['Completed batches',`${b.completed_batches}/${b.batch_count}`],['Recommended',res.recommendations.length],['Backend time',b.elapsed_ms==null?'N/A':`${fmt(b.elapsed_ms)} ms`],['Minimum score',i.minimum_score]]){const item=el('div','stat');item.append(el('small',null,label),el('strong',null,value));stats.append(item);}panel.append(stats);let status=res.evaluation_warning?'Global ranking withheld · '+(res.evaluation_warning==='mixed_scoring_models'?'Different scoring models':'Incomplete evaluation'):res.evaluation_skipped?'No eligible jobs · Model evaluation skipped':b.evaluation_complete?'Evaluation complete · Global ranking available':'Evaluation incomplete';panel.append(el('div',res.evaluation_warning?'notice warning':'notice',status));if(res.evaluation_warning)panel.append(el('p','help',res.message||'Retry the request to obtain a complete, comparable ranking.'));panel.append(el('h4',null,'Recommendation distribution'));const bar=el('div','filter-bar'),legend=el('div','insight-legend');bar.setAttribute('role','img');bar.setAttribute('aria-label',Object.entries(i.outcome_counts).map(([k,v])=>`${outcomeStyles[k]?.[0]||k}: ${v}`).join('; '));for(const [key,[label,color]] of Object.entries(outcomeStyles)){const count=i.outcome_counts[key]??0;if(count>0){const seg=el('div');seg.style.width=`${100*count/Math.max(1,i.total_jobs)}%`;seg.style.background=color;bar.append(seg);}const item=el('span'),sw=el('i','swatch');sw.style.background=color;item.append(sw,document.createTextNode(label),el('b',null,count));legend.append(item);}const chart=el('div','distribution-chart'),donut=el('div','outcome-donut');let start=0;const segments=[];for(const [key,[label,color]] of Object.entries(outcomeStyles)){const v=i.outcome_counts[key]??0;if(v>0){const end=start+100*v/Math.max(1,i.total_jobs);segments.push(`${color} ${start}% ${end}%`);start=end;}}if(segments.length)donut.style.background=`conic-gradient(${segments.join(',')})`;const center=el('div','donut-center');center.append(el('strong',null,i.total_jobs),el('small',null,'Total jobs'));donut.append(center);donut.setAttribute('aria-hidden','true');chart.append(donut,legend);panel.append(bar,chart);if(Array.isArray(b.batch_results)&&b.batch_results.length){panel.append(el('h4',null,'Batch evaluation status'));const batches=el('div','batch-grid');for(const item of b.batch_results){const tile=el('div','batch-tile');tile.append(el('strong',null,`Batch ${item.batch_number}`),el('span',null,`${item.evaluated_jobs??0}/${item.job_count} evaluated`),el('small',item.state==='completed'?'fact-ok':'fact-gap',item.state));batches.append(tile);}panel.append(batches);}const p=s.effective_preferences||{};panel.append(el('p','help',`Effective preferences: ${p.role||'Not set'} · ${p.location||'Not set'} | ${[s.strict_role?'Strict role':'',s.strict_location?'Strict location':''].filter(Boolean).join(' + ')||'Soft preferences only'}`));panel.append(el('p','help','Coverage = valid evaluated jobs / eligible jobs; backend time excludes browser and network latency. Match scores are not hiring probabilities.'));box.append(panel);}
+function renderOtherJobs(res,box){const i=res.recommendation_insights;if(!i||!Array.isArray(i.job_outcomes))return;const rows=i.job_outcomes.filter(r=>r.state!=='recommended');if(!rows.length)return;const section=el('section','outcome-panel');section.append(el('h3','section-title',`Explore other ${rows.length} opportunities`),el('p','help','Understand each outcome using the actual filtering, scoring and validation decisions.'));const tools=el('div','outcome-tools'),search=el('input'),filter=el('select');search.type='search';search.placeholder='Search jobs, companies, skills';search.setAttribute('aria-label','Search other opportunities');filter.setAttribute('aria-label','Filter by recommendation outcome');const all=el('option',null,'All outcomes');all.value='';filter.append(all);for(const [key,[label]] of Object.entries(outcomeStyles)){if(key==='recommended')continue;const option=el('option',null,`${label} (${i.outcome_counts[key]??0})`);option.value=key;filter.append(option);}const sort=el('select');sort.setAttribute('aria-label','Sort other opportunities');for(const [value,label] of [['high','Highest match'],['low','Lowest match'],['title','Job title']]){const o=el('option',null,label);o.value=value;sort.append(o);}tools.append(search,filter,sort);const count=el('p','help'),list=el('div','outcome-list');count.setAttribute('aria-live','polite');section.append(tools,count,list);function draw(){const q=search.value.trim().toLowerCase();const visible=rows.filter(r=>(!filter.value||r.state===filter.value)&&[r.job_id,r.title,r.company,r.location,...(r.matched_skills||[]),...(r.missing_skills||[])].join(' ').toLowerCase().includes(q));visible.sort((a,b)=>{if(sort.value==='title')return String(a.title).localeCompare(String(b.title));if(a.match_score==null)return b.match_score==null?0:1;if(b.match_score==null)return -1;return sort.value==='low'?a.match_score-b.match_score:b.match_score-a.match_score;});count.textContent=`${visible.length} of ${rows.length} opportunities`;list.replaceChildren();if(!visible.length){list.append(el('p','empty','No opportunities match these search filters.'));return;}for(const r of visible){const card=el('article','outcome-card'),head=el('div','outcome-head'),info=el('div');info.append(el('h4',null,r.title),el('div','meta',`${r.company||'—'} · ${r.location||'—'} · ${r.job_id}`));const label=el('span','outcome-label',r.label||r.state);label.style.color=outcomeStyles[r.state]?.[1]||'#586677';head.append(info,label);card.append(head);for(const reason of r.reasons||[])card.append(el('p','why',reason));if(r.match_score!=null)card.append(metric('Match score',r.match_score,100,`${fmt(r.match_score)}%`));const detail=el('details');detail.append(el('summary',null,'View qualification details'));const tags=el('div','tags');for(const skill of r.matched_skills||[])tags.append(el('span','tag ok',`✓ ${skill}`));for(const skill of r.missing_skills||[])tags.append(el('span','tag gap',`Gap: ${skill}`));detail.append(tags);if(r.skill_coverage_pct!=null)detail.append(metric('Required skills coverage',r.skill_coverage_pct,100,`${fmt(r.skill_coverage_pct)}%`));detail.append(el('p','note',`Experience: ${fmt(r.experience_years)} years / ${fmt(r.minimum_experience_years)} required`));if(r.evidence)detail.append(el('p','why',r.evidence));detail.append(el('p','help','Qualification checks use supplied profile and listed requirements; they are not a hiring decision.'));card.append(detail);list.append(card);}}search.addEventListener('input',draw);filter.addEventListener('change',draw);sort.addEventListener('change',draw);draw();box.append(section);}
 
-const $ = (id) => document.getElementById(id);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const pretty = (x) => JSON.stringify(x, null, 2);
+function ring(score){const box=el('div','ring');const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 80 80');svg.setAttribute('aria-hidden','true');for(const fg of [false,true]){const c=document.createElementNS(ns,'circle');for(const [k,v] of Object.entries({cx:40,cy:40,r:34,fill:'none',stroke:fg?'#1f6f78':'#e3e9ef','stroke-width':5}))c.setAttribute(k,v);if(fg){c.setAttribute('stroke-dasharray',`${2*Math.PI*34*pct(score)/100} ${2*Math.PI*34}`);c.setAttribute('transform','rotate(-90 40 40)');c.setAttribute('stroke-linecap','round');}svg.appendChild(c);}box.append(svg,el('strong',null,`${fmt(score)}%`));return box;}
+function metric(label,value,max,display){const m=el('div','metric');const row=el('div','metric-label');row.append(el('span',null,label),el('strong',null,display));const track=el('div','track');const fill=el('div','fill');fill.style.width=`${pct(max>0?100*value/max:0)}%`;track.append(fill);m.append(row,track);return m;}
+function renderDetails(r){const d=r.match_details;if(!d)return null;const details=el('details');details.append(el('summary',null,'View match details'));const body=el('div','detail-body');const breakdown=d.score_breakdown;
+if(breakdown&&Array.isArray(breakdown.components)){body.append(el('h4',null,'Match score breakdown'));for(const c of breakdown.components)body.append(metric(c.label,c.points,c.maximum,`${fmt(c.points)} / ${fmt(c.maximum)}`));body.append(el('p','note',`Offline scoring: ${fmt(breakdown.unrounded_total)} points → ${fmt(breakdown.rounded_total)}% after rounding.`));}else{body.append(el('p','note','A numerical score breakdown is not available for this scoring result. The qualification checks below are calculated independently from the profile and job requirements.'));}
+body.append(el('h4',null,'Qualification analysis'));if(d.skill_coverage_pct!=null&&d.required_skill_count>0)body.append(metric('Required skills coverage',d.skill_coverage_pct,100,`${fmt(d.skill_coverage_pct)}% (${(d.matched_skills||[]).length}/${d.required_skill_count})`));else body.append(el('div','fact','No required skills specified; coverage is not applicable.'));
+body.append(el('div','fact',`${d.experience_requirement_met?'Experience requirement met':'Experience requirement not met'} · ${fmt(d.experience_years)} years of experience / ${fmt(d.minimum_experience_years)} required`));
+const missing=Array.isArray(d.missing_skills)?d.missing_skills:[];if(missing.length||!d.experience_requirement_met){const tip=el('div','tip');tip.append(el('strong',null,'Suggested next steps'));if(missing.length)tip.append(el('div',null,`Explore training or projects in ${missing.join(', ')} to address the listed skill gaps.`));if(!d.experience_requirement_met)tip.append(el('div',null,'Review the experience requirement and consider gaining relevant experience or exploring roles with lower requirements.'));body.append(tip);}else body.append(el('div','tip','Your profile covers the listed skills and experience requirements. Review the full role before applying.'));
+body.append(el('div','note','Skill coverage uses exact case-insensitive matches in the supplied profile. Match scores are not probabilities of being hired.'));details.append(body);return details;}
 
-async function loadSeekers() {
-  const r = await fetch("/api/v1/job-seekers");
-  const data = await r.json();
-  for (const s of data.job_seekers) {
-    const o = el("option", null, `${s.job_seeker_id} · ${s.name}`); o.value = s.job_seeker_id; $("seeker").appendChild(o);
-  }
+function createComparison(rows, box){
+ const selected=new Set(), inputs=new Map();
+ const toolbar=el('div','compare-toolbar'), status=el('span','note','Select 2–3 jobs to compare.'), button=el('button',null,'Compare jobs'), view=el('section','compare-view');
+ button.type='button';button.disabled=true;view.hidden=true;toolbar.append(status,button);box.append(toolbar,view);
+ const text=v=>v==null||v===''?'Not available':String(v);
+ const list=v=>Array.isArray(v)?(v.length?v.join(', '):'None'):'Not available';
+ const detail=(r,key)=>r.match_details?.[key];
+ const fields=[['Company',r=>r.company],['Location',r=>r.location],['Match score',r=>`${fmt(r.match_score)}%`],['Skills coverage',r=>detail(r,'skill_coverage_pct')==null?'Not available':`${fmt(detail(r,'skill_coverage_pct'))}%`],['Matched skills',r=>list(detail(r,'matched_skills'))],['Skills not evidenced',r=>list(detail(r,'missing_skills'))],['Experience (actual / required)',r=>detail(r,'experience_years')==null||detail(r,'minimum_experience_years')==null?'Not available':`${detail(r,'experience_years')} / ${detail(r,'minimum_experience_years')} years`],['Experience requirement',r=>detail(r,'experience_requirement_met')==null?'Not available':detail(r,'experience_requirement_met')?'Met':'Not met'],['Supporting explanation',r=>r.explanation],...['skills','experience','role','location'].map((key,i)=>[[ 'Skills points','Experience points','Role preference points','Location preference points'][i],r=>{const c=r.match_details?.score_breakdown?.components?.find(x=>x.key===key);return c?`${fmt(c.points)} / ${fmt(c.maximum)}`:'Not available';}])];
+ function sync(){status.textContent=`${selected.size} selected · Choose 2–3 jobs`;button.disabled=selected.size<2;for(const [id,input] of inputs)input.disabled=selected.size>=3&&!selected.has(id);view.hidden=true;view.replaceChildren();}
+ button.addEventListener('click',()=>{const chosen=rows.filter(r=>selected.has(r.job_id));if(chosen.length<2)return;view.replaceChildren();view.append(el('h3',null,'Side-by-side comparison'));const wrap=el('div','compare-scroll'),table=el('table','compare-table'),thead=el('thead'),head=el('tr');for(const value of ['Criteria',...chosen.map(r=>`${r.title} · ${r.job_id}`)]){const th=el('th',null,value);th.scope='col';head.append(th);}thead.append(head);table.append(thead);const tbody=el('tbody');for(const [label,get] of fields){const tr=el('tr'),th=el('th',null,label);th.scope='row';tr.append(th);for(const r of chosen)tr.append(el('td',null,text(get(r))));tbody.append(tr);}table.append(tbody);wrap.append(table);view.append(wrap,el('p','note','Comparison uses the current recommendation results. Scores are not hiring probabilities; review the underlying evidence independently.'));const clear=el('button','compare-clear','Clear selection');clear.type='button';clear.addEventListener('click',()=>{selected.clear();for(const input of inputs.values())input.checked=false;sync();});view.append(clear);view.hidden=false;view.scrollIntoView({block:'nearest',behavior:'smooth'});});
+ return function addChoice(card,r){const label=el('label','compare-choice'),input=el('input');input.type='checkbox';inputs.set(r.job_id,input);label.append(input,document.createTextNode('Add to comparison'));input.addEventListener('change',()=>{if(input.checked){if(selected.size<3)selected.add(r.job_id);else input.checked=false;}else selected.delete(r.job_id);sync();});card.append(label);};
 }
 
-function renderResults(res) {
-  const box = $("results"); box.replaceChildren();
-  $("model").textContent = res.model ? `· scored by ${res.model}` : "";
-  if (res.error) {
-    box.appendChild(el("div", "alert", `No recommendations. ${res.error.stage} failed (${res.error.failure_category}): ${res.error.detail || ""}`));
-    return;
-  }
-  if (!res.recommendations.length) { box.appendChild(el("div", "empty", "No job met the minimum match score.")); return; }
-  for (const r of res.recommendations) {
-    const card = el("div", "rec");
-    card.appendChild(el("div", "rank", r.rank));
-    const mid = el("div");
-    mid.appendChild(el("h3", null, r.title));
-    mid.appendChild(el("div", "meta", `${r.company} · ${r.location} · ${r.job_id}`));
-    mid.appendChild(el("div", "why", r.explanation));
-    mid.appendChild(el("div", "note", r.note));
-    card.appendChild(mid);
-    const sc = el("div", "score", `${r.match_score}%`);
-    const bar = el("div", "bar"); const fill = el("span"); fill.style.width = `${r.match_score}%`; bar.appendChild(fill); sc.appendChild(bar);
-    card.appendChild(sc);
-    box.appendChild(card);
-  }
-}
-
-function stepOutput(step, attempt) {
-  const f = attempt.internal_flows || {};
-  if (step.id === "A3.1") return f["1.1 Validated Recommendation Request"];
-  if (step.id === "A3.2") return f["4.1 Assembled Matching Information"];
-  if (step.id === "A3.3") { const s = attempt.structured_matching_request; if (!s) return undefined; const { prompt, ...rest } = s; return rest; }
-  if (step.id === "A3.4") return attempt.matching_request_status;
-  if (step.id === "A3.5") return attempt.recovery_instructions ? { recovery_instructions: attempt.recovery_instructions, recovery_execution_control: f["Recovery Execution Control"] } : undefined;
-}
-
-function stepState(step, attempt) {
-  if (step.id === "A3.4") return "completed";
-  const st = attempt.matching_request_status.filter((s) => s.stage === step.stage).pop();
-  return st ? st.state : "skipped";
-}
-
-function renderPipeline(res, index) {
-  const tabs = $("attempts"); tabs.replaceChildren();
-  res.a3_attempts.forEach((a, i) => {
-    const last = a.matching_request_status[a.matching_request_status.length - 1];
-    const label = i === 0 ? `Attempt 1 · ${last.state}` : `Attempt ${i + 1} · after recovery · ${last.state}`;
-    const t = el("span", "tab" + (i === index ? " on" : ""), label);
-    t.onclick = () => renderPipeline(res, i);
-    tabs.appendChild(t);
-  });
-  const attempt = res.a3_attempts[index];
-  const pipe = $("pipe"); pipe.replaceChildren();
-  for (const step of STEPS) {
-    const card = el("div", "step");
-    card.appendChild(el("div", "id", step.id));
-    card.appendChild(el("div", "name", step.name));
-    card.appendChild(el("div", "comp", step.comp));
-    const state = stepState(step, attempt);
-    card.appendChild(el("span", "chip " + state, state));
-    card.appendChild(el("div", "flow", `In: ${step.flowIn}`));
-    card.appendChild(el("div", "flow", `Out: ${step.flowOut}`));
-    const failed = attempt.matching_request_status.find((s) => s.stage === step.stage && s.state === "failed");
-    if (failed) card.appendChild(el("div", "flow", `Failure: ${failed.failure_category}`));
-    const out = stepOutput(step, attempt);
-    if (out !== undefined) {
-      const d = el("details"); d.appendChild(el("summary", null, "View output")); d.appendChild(el("pre", null, pretty(out))); card.appendChild(d);
-    }
-    pipe.appendChild(card);
-  }
-}
-
-function renderTrace(res) {
-  const final = res.a3_attempts[res.a3_attempts.length - 1];
-  const rows = [
-    ["1", "Recommendation Request", "Job Seeker → A3.1", res.flows["1 Recommendation Request"]],
-    ["1.1", "Validated Recommendation Request", "A3.1 → A3.2", final.internal_flows["1.1 Validated Recommendation Request"]],
-    ["2", "Candidate and Job Information", "A1 → A3.2", "profile of the requesting job seeker (personal data removed in A3.2)"],
-    ["3", "Job Listing Request", "A2 → Job Posting Source", res.flows["3 Job Listing Request"]],
-    ["4", "Current Job Listings", "Job Posting Source → A2 → A3.2", res.flows["4 Current Job Listings"]],
-    ["4.1", "Assembled Matching Information", "A3.2 → A3.3", final.internal_flows["4.1 Assembled Matching Information"]],
-    ["5", "Structured Matching Request", "A3.3 → LLM / AI Model Service", res.flows["5 Structured Matching Request"]],
-    ["6", "Match Scores and Supporting Evidence", "LLM / AI Model Service → A4", res.flows["6 Match Scores and Supporting Evidence"]],
-    ["6.1", "Ranked Matches and Supporting Evidence", "A4 → A5", res.flows["6.1 Ranked Matches and Supporting Evidence"]],
-    ["7", "Ranked Job Recommendations and Explanations", "A5 → Job Seeker", res.recommendations.length ? `${res.recommendations.length} recommendations shown above` : undefined],
-  ];
-  const t = el("table");
-  const hr = el("tr"); for (const h of ["#", "Flow", "From → To", "Content"]) hr.appendChild(el("th", null, h)); t.appendChild(hr);
-  for (const [n, name, path, val] of rows) {
-    const tr = el("tr");
-    tr.appendChild(el("td", "n", n)); tr.appendChild(el("td", null, name)); tr.appendChild(el("td", null, path));
-    const td = el("td");
-    if (val === undefined) td.textContent = "not produced";
-    else if (typeof val === "string") td.textContent = val;
-    else { const d = el("details"); d.appendChild(el("summary", null, "View")); d.appendChild(el("pre", null, pretty(val))); td.appendChild(d); }
-    tr.appendChild(td); t.appendChild(tr);
-  }
-  $("trace").replaceChildren(t);
-}
-
-$("form").addEventListener("submit", async (ev) => {
-  ev.preventDefault();
-  $("go").disabled = true; $("go").textContent = "Matching…";
-  const body = { job_seeker_id: $("seeker").value, max_results: parseInt($("max").value, 10) || 3,
-                 listing_feed: $("extended").checked ? "extended" : "standard" };
-  if ($("role").value.trim()) body.preferred_role = $("role").value.trim();
-  if ($("loc").value.trim()) body.preferred_location = $("loc").value.trim();
-  try {
-    const r = await fetch("/api/v1/recommendations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const res = await r.json();
-    renderResults(res); renderPipeline(res, res.a3_attempts.length - 1); renderTrace(res);
-  } catch (e) {
-    $("results").replaceChildren(el("div", "alert", "Could not reach the platform: " + e));
-  } finally {
-    $("go").disabled = false; $("go").textContent = "Get recommendations";
-  }
-});
-
+function renderResults(res){const box=$('results');box.replaceChildren();$('model').textContent=res.evaluation_skipped?'· model evaluation skipped':res.model?`· scored by ${res.model}`:'';if(res.matching_quality&&res.matching_quality.rejected_count>0)box.append(el('div','alert','Some matches were withheld because their scores or required skills could not be supported. Review each job’s requirements before applying.'));if(res.error){box.append(el('div','alert',`No recommendations. ${res.error.stage||'Request'} failed (${res.error.failure_category||'error'}): ${res.error.detail||res.error.message||''}`));return;}if(!Array.isArray(res.recommendations)){box.append(el('div','alert','The platform returned an unexpected response.'));return;}const rows=res.recommendations;if(!rows.length){box.append(el('div',res.evaluation_warning?'alert':'empty',res.message||'No job met the current recommendation criteria. Try updating your preferences.'));renderFiltering(res,box);renderOtherJobs(res,box);return;}box.append(el('h3','section-title','Recommended for you'));box.append(el('p','help',`${rows.length} top recommendations from ${res.filtering_summary?.total_jobs??rows.length} available jobs.`));
+const stats=el('div','stats');for(const [label,value] of [['Recommendations',rows.length],['Best match',`${fmt(Math.max(...rows.map(r=>Number(r.match_score))))}%`],['Average score',`${fmt(rows.reduce((s,r)=>s+Number(r.match_score),0)/rows.length)}%`]]){const item=el('div','stat');item.append(el('small',null,label),el('strong',null,value));stats.append(item);}const addChoice=rows.length>=2?createComparison(rows,box):null;for(const r of rows){const card=el('article','rec');const head=el('div','rec-head');const info=el('div','job-info');info.append(el('h3',null,r.title),el('div','meta',`${r.company} · ${r.location} · ${r.job_id}`));head.append(el('div','rank',r.rank),info,ring(r.match_score));card.append(head,el('p','why',r.explanation));if(r.match_details){const d=r.match_details,q=el('div','quick-facts'),skills=el('div','quick-fact'),exp=el('div','quick-fact');skills.append(el('small',null,'Required skills'),el('strong',null,d.required_skill_count>0?`${(d.matched_skills||[]).length} of ${d.required_skill_count} matched`:'Not specified'));if(d.required_skill_count>0&&d.skill_coverage_pct!=null)skills.append(metric('Coverage',d.skill_coverage_pct,100,`${fmt(d.skill_coverage_pct)}%`));exp.append(el('small',null,'Experience'),el('strong',null,`${fmt(d.experience_years)} yrs / ${fmt(d.minimum_experience_years)} required`),el('span',d.experience_requirement_met?'fact-ok':'fact-gap',d.experience_requirement_met?'Requirement met':'Requirement not met'));q.append(skills,exp);card.append(q);const tags=el('div','tags');for(const s of r.match_details.matched_skills||[])tags.append(el('span','tag ok',`✓ ${s}`));for(const s of r.match_details.missing_skills||[])tags.append(el('span','tag gap',`Gap: ${s}`));if(tags.childElementCount)card.append(tags);const details=renderDetails(r);if(details)card.append(details);}card.append(el('p','note',r.note||'Advisory only. Final decisions remain with you and the employer.'));if(addChoice)addChoice(card,r);box.append(card);}box.append(stats);renderOtherJobs(res,box);renderFiltering(res,box);}
+$('form').addEventListener('submit',async ev=>{ev.preventDefault();if(!activeProfile||busy)return;const role=$('role').value.trim(),loc=$('loc').value.trim();const saved=activeProfile.preferences||{};if(($('strict-role').checked&&!(role||saved.role))||($('strict-location').checked&&!(loc||saved.location))){$('results').replaceChildren(el('div','alert','Set a preferred role or location before enabling its strict filter.'));return;}const body={job_seeker_id:$('seeker').value,max_results:parseInt($('max').value,10),listing_feed:'standard',strict_role:$('strict-role').checked,strict_location:$('strict-location').checked};if(role)body.preferred_role=role;if(loc)body.preferred_location=loc;busy=true;controls();$('go').textContent='Matching…';$('model').textContent='';$('results').replaceChildren(el('div','empty','Evaluating job matches…'));try{const r=await fetch('/api/v1/recommendations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const res=await r.json();if(!r.ok&&!res.error)throw new Error(res.detail||'HTTP '+r.status);renderResults(res);}catch(e){$('results').replaceChildren(el('div','alert','Could not complete the request: '+e.message));}finally{busy=false;controls();$('go').textContent='Find my matches';}});
 loadSeekers();
 </script>
 </body>

@@ -40,6 +40,9 @@ class RecommendationRequest(TypedDict):          # [1]
     max_results: NotRequired[int]
     preferred_role: NotRequired[str]
     preferred_location: NotRequired[str]
+    strict_role: NotRequired[bool]
+    strict_location: NotRequired[bool]
+
 
 
 class CandidateProfile(TypedDict):
@@ -66,12 +69,16 @@ class JobListing(TypedDict):
 CurrentJobListings = list[JobListing]           # [4]
 
 
+
 class ValidatedRecommendationRequest(TypedDict):  # [1.1]
     request_id: str
     job_seeker_id: str
     max_results: int
     preferred_role: str
     preferred_location: str
+    strict_role: NotRequired[bool]
+    strict_location: NotRequired[bool]
+
 
 
 class AssembledMatchingInformation(TypedDict):  # [4.1]

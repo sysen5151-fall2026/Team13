@@ -1,229 +1,1277 @@
-# API contract v1 - AI Job Matching Platform (Lab Manual Ch 7).
-# The A3 operations below carry the internal flows of A3 Prepare Matching Requests on the
-# second-level IDEF0. Each operationId is implemented in job_seeker_interface/server.py (ROUTES);
-# tests/test_traceability.py checks that the two lists match.
 openapi: 3.0.3
 info:
   title: AI Job Matching Platform API
-  version: "1.0.0"
-  description: UC.1 entry point and the internal-flow operations of A3 Prepare Matching Requests.
+  version: 1.0.0
+  description: Job seeker and recruiter entry points and the internal-flow operations
+    of A3 Prepare Matching Requests.
 paths:
+  /api/v1/profiles:
+    post:
+      operationId: createCandidateProfile
+      summary: Create a synthetic demo candidate profile
+      x-function: A1
+      x-use-case: UC.3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/ProfileResponse'
+        '400':
+          description: Invalid profile input
+  /api/v1/profiles/{profile_id}:
+    parameters:
+    - name: profile_id
+      in: path
+      required: true
+      schema:
+        type: string
+    get:
+      operationId: getCandidateProfile
+      summary: Read editable fields of a synthetic demo profile
+      x-function: A1
+      x-use-case: UC.3
+      responses:
+        '200':
+          $ref: '#/components/responses/ProfileResponse'
+        '404':
+          description: Unknown candidate profile
+    post:
+      operationId: updateCandidateProfile
+      summary: Save updated candidate qualifications and preferences
+      x-function: A1
+      x-use-case: UC.3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/ProfileResponse'
+        '400':
+          description: Invalid profile input
+        '404':
+          description: Unknown candidate profile
+  /api/v1/profiles/{profile_id}/reset:
+    post:
+      operationId: resetCandidateProfile
+      summary: Restore an original synthetic sample profile
+      x-function: A1
+      x-use-case: UC.3
+      parameters:
+      - name: profile_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          $ref: '#/components/responses/ProfileResponse'
+        '400':
+          description: Profile is not an original sample
+        '404':
+          description: Unknown candidate profile
+  /api/v1/jobs:
+    get:
+      operationId: listJobs
+      summary: List jobs from the active demonstration dataset
+      responses:
+        '200':
+          description: Available jobs with requirements and identifiers
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - jobs
+                properties:
+                  jobs:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/JobListing'
+  /api/v1/candidate-recommendations:
+    post:
+      operationId: createCandidateRecommendations
+      summary: Return ranked demo candidates for an existing job or temporary custom
+        hiring criteria
+      x-function: A0
+      x-requirements:
+      - 1.2.4
+      - 1.3.3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                job_id:
+                  type: string
+                  minLength: 1
+                custom_job:
+                  $ref: '#/components/schemas/CustomJobInput'
+                max_results:
+                  type: integer
+                  minimum: 1
+                  maximum: 10
+                  default: 3
+              oneOf:
+              - required:
+                - job_id
+                not:
+                  required:
+                  - custom_job
+              - required:
+                - custom_job
+                not:
+                  required:
+                  - job_id
+      responses:
+        '200':
+          description: Ranked candidates, evidence, scoring mode and matching quality
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployerRecommendationResponse'
+        '400':
+          description: Invalid request fields
+        '404':
+          description: Unknown job identifier
+        '422':
+          description: Matching request could not be prepared
+        '503':
+          description: Candidate matching temporarily unavailable
+      x-use-cases:
+      - UC.4
+      - UC.5
+      - UC.6
   /api/v1/job-seekers:
     get:
       operationId: listJobSeekers
       summary: List stored job seekers (demo support for the Job Seeker interface)
       responses:
-        "200": {description: Job seeker ids and names}
-
+        '200':
+          description: Job seeker ids and names
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - job_seekers
+                properties:
+                  job_seekers:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CandidateCatalogEntry'
   /api/v1/recommendations:
     post:
       operationId: createRecommendations
-      summary: UC.1 entry point - flow 1 Recommendation Request in, flow 7 Ranked Job Recommendations out
+      summary: UC.1 entry point - flow 1 Recommendation Request in, flow 7 Ranked
+        Job Recommendations out
       x-function: A0
       x-use-case: UC.1
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: "#/components/schemas/RecommendationRequest"}
+            schema:
+              $ref: '#/components/schemas/RecommendationRequest'
       responses:
-        "200": {description: Ranked job recommendations and explanations with the A3 trace}
-
+        '200':
+          description: Ranked job recommendations and explanations with the A3 trace
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id:
+                    type: string
+                  recommendations:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/JobRecommendation'
+                  model:
+                    type: string
+                    nullable: true
+                    description: Scoring engine, mixed when multiple engines were
+                      used, or null when none completed.
+                  filtering_summary:
+                    $ref: '#/components/schemas/FilteringSummary'
+                  evaluation_skipped:
+                    type: boolean
+                    description: Whether model evaluation was skipped.
+                  empty_reason:
+                    type: string
+                    enum:
+                    - no_eligible_jobs
+                    - no_recommended_matches
+                  message:
+                    type: string
+                    description: User-facing guidance for empty or incomplete recommendation
+                      results.
+                  a3_attempts:
+                    type: array
+                    items:
+                      type: object
+                  flows:
+                    type: object
+                    properties:
+                      3 Job Listing Request:
+                        type: object
+                        properties:
+                          feed:
+                            type: string
+                            enum:
+                            - standard
+                            - extended
+                            - expanded
+                      5 Structured Matching Request:
+                        oneOf:
+                        - $ref: '#/components/schemas/StructuredMatchingRequestTrace'
+                        - type: array
+                          items:
+                            $ref: '#/components/schemas/StructuredMatchingRequestTrace'
+                  matching_quality:
+                    type: object
+                    properties:
+                      risk_id:
+                        type: string
+                      rejected_count:
+                        type: integer
+                        minimum: 0
+                      rule:
+                        type: string
+                      evaluated:
+                        type: boolean
+                  error:
+                    type: object
+                    description: A3 failure status when request preparation fails.
+                  batch_summary:
+                    $ref: '#/components/schemas/BatchSummary'
+                  evaluation_warning:
+                    type: string
+                    enum:
+                    - incomplete_evaluation
+                    - mixed_scoring_models
+                  recommendation_insights:
+                    $ref: '#/components/schemas/RecommendationInsights'
   /api/v1/matching-requests/validate:
     post:
       operationId: validateRecommendationRequest
-      summary: A3.1 Receive Recommendation Requests - flow 1 in, flow 1.1 Validated Recommendation Request out
+      summary: A3.1 Receive Recommendation Requests - flow 1 in, flow 1.1 Validated
+        Recommendation Request out
       x-function: A3.1
-      x-requirements: [MRS.1.1.1, MRS.1.4.1]
+      x-requirements:
+      - MRS.1.1.1
+      - MRS.1.4.1
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: "#/components/schemas/RecommendationRequest"}
+            schema:
+              $ref: '#/components/schemas/RecommendationRequest'
       responses:
-        "200":
+        '200':
           description: Validated Recommendation Request (flow 1.1)
           content:
             application/json:
-              schema: {$ref: "#/components/schemas/ValidatedRecommendationRequest"}
-        "422":
+              schema:
+                $ref: '#/components/schemas/ValidatedRecommendationRequest'
+        '422':
           description: Request rejected before assembly
           content:
             application/json:
-              schema: {$ref: "#/components/schemas/MatchingRequestStatus"}
-
+              schema:
+                $ref: '#/components/schemas/MatchingPreparationError'
   /api/v1/matching-requests/assemble:
     post:
       operationId: assembleMatchingInformation
-      summary: A3.2 Assemble Matching Information - flows 1.1, 2 and 4 in, flow 4.1 Assembled Matching Information out
+      summary: A3.2 Assemble Matching Information - flows 1.1, 2 and 4 in, flow 4.1
+        Assembled Matching Information out
       x-function: A3.2
-      x-requirements: [MRS.1.1.2, MRS.1.1.3, MRS.1.4.2, MRS.2.1.3]
+      x-requirements:
+      - MRS.1.1.2
+      - MRS.1.1.3
+      - MRS.1.4.2
+      - MRS.2.1.3
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [validated_recommendation_request]
+              required:
+              - validated_recommendation_request
               properties:
-                validated_recommendation_request: {$ref: "#/components/schemas/ValidatedRecommendationRequest"}
-                listing_feed: {type: string, enum: [standard, extended], default: standard}
+                validated_recommendation_request:
+                  $ref: '#/components/schemas/ValidatedRecommendationRequest'
+                listing_feed:
+                  type: string
+                  enum:
+                  - standard
+                  - extended
+                  - expanded
+                  default: standard
+                  description: Standard resolves to expanded in MATCHING_DATASET=expanded;
+                    extended preserves the recovery feed.
       responses:
-        "200":
+        '200':
           description: Assembled Matching Information (flow 4.1)
           content:
             application/json:
-              schema: {$ref: "#/components/schemas/AssembledMatchingInformation"}
-        "422":
+              schema:
+                $ref: '#/components/schemas/AssembledMatchingInformation'
+        '422':
           description: Information could not be assembled
           content:
             application/json:
-              schema: {$ref: "#/components/schemas/MatchingRequestStatus"}
-
+              schema:
+                $ref: '#/components/schemas/MatchingPreparationError'
   /api/v1/matching-requests/construct:
     post:
       operationId: constructStructuredMatchingRequest
-      summary: A3.3 Construct Structured Matching Requests - flow 4.1 (and Recovery Execution Control) in, flow 5 out
+      summary: A3.3 Construct Structured Matching Requests - flow 4.1 (and Recovery
+        Execution Control) in, flow 5 out
       x-function: A3.3
-      x-requirements: [MRS.1.2.1, MRS.1.4.3]
+      x-requirements:
+      - MRS.1.2.1
+      - MRS.1.4.3
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [assembled_matching_information]
+              required:
+              - assembled_matching_information
               properties:
-                assembled_matching_information: {$ref: "#/components/schemas/AssembledMatchingInformation"}
-                recovery_execution_control: {$ref: "#/components/schemas/RecoveryExecutionControl"}
+                assembled_matching_information:
+                  $ref: '#/components/schemas/AssembledMatchingInformation'
+                recovery_execution_control:
+                  $ref: '#/components/schemas/RecoveryExecutionControl'
       responses:
-        "200":
+        '200':
           description: Structured Matching Request (flow 5) in the ai-request/v1 structure
           content:
             application/json:
-              schema: {$ref: "#/components/schemas/StructuredMatchingRequest"}
-        "422":
+              schema:
+                $ref: '#/components/schemas/StructuredMatchingRequest'
+        '422':
           description: Request could not be constructed (for example request_too_large)
           content:
             application/json:
-              schema: {$ref: "#/components/schemas/MatchingRequestStatus"}
-
+              schema:
+                $ref: '#/components/schemas/MatchingPreparationError'
   /api/v1/matching-requests/{request_id}/status:
     get:
       operationId: getMatchingRequestStatus
-      summary: A3.4 Report Matching Request Status - Matching Request Status records received by A6
+      summary: A3.4 Report Matching Request Status - Matching Request Status records
+        received by A6
       x-function: A3.4
-      x-requirements: [MRS.1.2.2, MRS.1.4.4, MRS.2.1.2]
+      x-requirements:
+      - MRS.1.2.2
+      - MRS.1.4.4
+      - MRS.2.1.2
       parameters:
-        - {name: request_id, in: path, required: true, schema: {type: string}}
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
-        "200":
+        '200':
           description: Status history for the request
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  request_id: {type: string}
+                  request_id:
+                    type: string
                   matching_request_status:
                     type: array
-                    items: {$ref: "#/components/schemas/MatchingRequestStatus"}
-        "404": {description: Unknown request id}
-
+                    items:
+                      $ref: '#/components/schemas/MatchingRequestStatus'
+        '404':
+          description: Unknown request id
   /api/v1/matching-requests/{request_id}/recovery:
     post:
       operationId: applyRecoveryInstructions
-      summary: A3.5 Apply Recovery Instructions - Recovery Instructions (from A6) in, Recovery Execution Control (to A3.3) out
+      summary: A3.5 Apply Recovery Instructions - Recovery Instructions (from A6)
+        in, Recovery Execution Control (to A3.3) out
       x-function: A3.5
-      x-requirements: [MRS.1.1.4, MRS.1.4.5]
+      x-requirements:
+      - MRS.1.1.4
+      - MRS.1.4.5
       parameters:
-        - {name: request_id, in: path, required: true, schema: {type: string}}
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: string
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: "#/components/schemas/RecoveryInstructions"}
+            schema:
+              $ref: '#/components/schemas/RecoveryInstructions'
       responses:
-        "200":
-          description: Recovery Execution Control, or null when the instruction does not apply to this request
+        '200':
+          description: Recovery Execution Control, or null when the instruction does
+            not apply to this request
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  recovery_execution_control: {$ref: "#/components/schemas/RecoveryExecutionControl"}
-
+                  recovery_execution_control:
+                    $ref: '#/components/schemas/RecoveryExecutionControl'
 components:
   schemas:
-    RecommendationRequest:            # flow 1
+    FilteringSummary:
       type: object
-      required: [job_seeker_id]
+      description: Eligibility filtering and scoring submission statistics.
+      required:
+      - total_jobs
+      - eligible_jobs
+      - excluded_by_filters
+      - submitted_jobs
+      - not_submitted_jobs
+      - strict_role
+      - strict_location
+      - effective_preferences
       properties:
-        job_seeker_id: {type: string}
-        request_id: {type: string}
-        max_results: {type: integer, minimum: 1, maximum: 10, default: 3}
-        preferred_role: {type: string}
-        preferred_location: {type: string}
-        listing_feed: {type: string, enum: [standard, extended], default: standard}
-    ValidatedRecommendationRequest:   # flow 1.1
+        total_jobs:
+          type: integer
+          minimum: 0
+        eligible_jobs:
+          type: integer
+          minimum: 0
+        excluded_by_filters:
+          type: integer
+          minimum: 0
+        submitted_jobs:
+          type: integer
+          minimum: 0
+        not_submitted_jobs:
+          type: integer
+          minimum: 0
+        strict_role:
+          type: boolean
+        strict_location:
+          type: boolean
+        effective_preferences:
+          type: object
+          properties:
+            role:
+              type: string
+            location:
+              type: string
+    RecommendationRequest:
       type: object
-      required: [request_id, job_seeker_id, max_results]
+      required:
+      - job_seeker_id
       properties:
-        request_id: {type: string}
-        job_seeker_id: {type: string}
-        max_results: {type: integer}
-        preferred_role: {type: string}
-        preferred_location: {type: string}
-    AssembledMatchingInformation:     # flow 4.1
+        job_seeker_id:
+          type: string
+        request_id:
+          type: string
+        max_results:
+          type: integer
+          minimum: 1
+          maximum: 10
+          default: 3
+        preferred_role:
+          type: string
+        preferred_location:
+          type: string
+        strict_role:
+          type: boolean
+          default: false
+          description: Require a case-insensitive role substring match.
+        strict_location:
+          type: boolean
+          default: false
+          description: Require a case-insensitive exact location match.
+        listing_feed:
+          type: string
+          enum:
+          - standard
+          - extended
+          - expanded
+          default: standard
+          description: Standard resolves to expanded in MATCHING_DATASET=expanded;
+            extended preserves the recovery feed.
+    ValidatedRecommendationRequest:
       type: object
-      required: [request_id, candidate, jobs, max_results]
+      required:
+      - request_id
+      - job_seeker_id
+      - max_results
       properties:
-        request_id: {type: string}
+        request_id:
+          type: string
+        job_seeker_id:
+          type: string
+        max_results:
+          type: integer
+        preferred_role:
+          type: string
+        preferred_location:
+          type: string
+        strict_role:
+          type: boolean
+          default: false
+          description: Require a case-insensitive role substring match.
+        strict_location:
+          type: boolean
+          default: false
+          description: Require a case-insensitive exact location match.
+    AssembledMatchingInformation:
+      type: object
+      required:
+      - request_id
+      - candidate
+      - jobs
+      - max_results
+      properties:
+        request_id:
+          type: string
         candidate:
           type: object
-          description: Matching fields only (skills, experience_years, preferences); no personal data
-        jobs: {type: array, items: {$ref: "#/components/schemas/JobListing"}}
-        max_results: {type: integer}
-        preferences: {type: object}
+          description: Matching fields only (skills, experience_years, preferences);
+            no personal data
+        jobs:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobListing'
+        max_results:
+          type: integer
+        preferences:
+          type: object
     JobListing:
       type: object
       properties:
-        job_id: {type: string}
-        title: {type: string}
-        company: {type: string}
-        location: {type: string}
-        requirements: {type: array, items: {type: string}}
-        min_experience_years: {type: integer}
-    StructuredMatchingRequest:        # flow 5
+        job_id:
+          type: string
+        title:
+          type: string
+        company:
+          type: string
+        location:
+          type: string
+        requirements:
+          type: array
+          items:
+            type: string
+        min_experience_years:
+          type: integer
+      required:
+      - job_id
+      - title
+      - company
+      - location
+      - requirements
+      - min_experience_years
+    StructuredMatchingRequest:
       type: object
-      required: [schema, request_id, task, candidate, jobs, response_format, prompt]
+      required:
+      - schema
+      - request_id
+      - task
+      - candidate
+      - jobs
+      - response_format
+      - prompt
       properties:
-        schema: {type: string, enum: [ai-request/v1]}
-        request_id: {type: string}
-        task: {type: string}
-        candidate: {type: object}
-        jobs: {type: array, maxItems: 8, items: {$ref: "#/components/schemas/JobListing"}}
-        response_format: {type: object}
-        prompt: {type: string}
-    MatchingRequestStatus:            # output of A3 to A6
+        schema:
+          type: string
+          enum:
+          - ai-request/v1
+        request_id:
+          type: string
+        task:
+          type: string
+        candidate:
+          type: object
+        jobs:
+          type: array
+          maxItems: 8
+          items:
+            $ref: '#/components/schemas/JobListing'
+        response_format:
+          type: object
+        prompt:
+          type: string
+    MatchingRequestStatus:
       type: object
-      required: [request_id, stage, state]
+      required:
+      - request_id
+      - stage
+      - state
       properties:
-        request_id: {type: string}
-        stage: {type: string}
-        state: {type: string, enum: [in_progress, completed, failed]}
-        failure_category: {type: string}
-        detail: {type: string}
-    RecoveryInstructions:             # control from A6
+        request_id:
+          type: string
+        stage:
+          type: string
+        state:
+          type: string
+          enum:
+          - in_progress
+          - completed
+          - failed
+        failure_category:
+          type: string
+        detail:
+          type: string
+        parent_request_id:
+          type: string
+        job_count:
+          type: integer
+          minimum: 0
+        evaluated_jobs:
+          type: integer
+          minimum: 0
+        eligible_jobs:
+          type: integer
+          minimum: 0
+        completed_batches:
+          type: integer
+          minimum: 0
+        failed_batches:
+          type: integer
+          minimum: 0
+        rejected_count:
+          type: integer
+          minimum: 0
+        coverage_pct:
+          type: number
+          minimum: 0
+          maximum: 100
+          nullable: true
+        elapsed_ms:
+          type: number
+          minimum: 0
+    RecoveryInstructions:
       type: object
-      required: [request_id, action]
+      required:
+      - request_id
+      - action
       properties:
-        request_id: {type: string}
-        action: {type: string, enum: [rebuild_with_job_limit, cancel]}
-        max_jobs: {type: integer}
-    RecoveryExecutionControl:         # A3.5 -> A3.3
+        request_id:
+          type: string
+        action:
+          type: string
+          enum:
+          - rebuild_with_job_limit
+          - cancel
+        max_jobs:
+          type: integer
+    RecoveryExecutionControl:
       type: object
       properties:
-        request_id: {type: string}
-        action: {type: string}
-        max_jobs: {type: integer}
+        request_id:
+          type: string
+        action:
+          type: string
+        max_jobs:
+          type: integer
+      nullable: true
+    ProfileInput:
+      type: object
+      required:
+      - name
+      - skills
+      - experience_years
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        skills:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+        experience_years:
+          type: number
+          minimum: 0
+          maximum: 50
+        preferences:
+          type: object
+          properties:
+            role:
+              type: string
+              maxLength: 120
+            location:
+              type: string
+              maxLength: 120
+    PublicProfile:
+      description: Editable synthetic demo profile; excludes email and phone.
+      allOf:
+      - $ref: '#/components/schemas/ProfileInput'
+      - type: object
+        required:
+        - job_seeker_id
+        properties:
+          job_seeker_id:
+            type: string
+    ScoreBreakdown:
+      type: object
+      nullable: true
+      description: Offline reference attribution only; null when unavailable, inconsistent,
+        or withheld from recruiter view.
+      properties:
+        method:
+          type: string
+          enum:
+          - offline-reference-v1
+        components:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+              label:
+                type: string
+              points:
+                type: number
+              maximum:
+                type: number
+        unrounded_total:
+          type: number
+        rounded_total:
+          type: number
+      required:
+      - method
+      - components
+      - unrounded_total
+      - rounded_total
+    MatchDetails:
+      type: object
+      properties:
+        matched_skills:
+          type: array
+          items:
+            type: string
+        missing_skills:
+          type: array
+          items:
+            type: string
+        required_skill_count:
+          type: integer
+          minimum: 0
+        skill_coverage_pct:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 100
+        experience_years:
+          type: number
+        minimum_experience_years:
+          type: number
+        experience_requirement_met:
+          type: boolean
+        score_breakdown:
+          $ref: '#/components/schemas/ScoreBreakdown'
+      required:
+      - matched_skills
+      - missing_skills
+      - required_skill_count
+      - skill_coverage_pct
+      - experience_years
+      - minimum_experience_years
+      - experience_requirement_met
+      - score_breakdown
+    JobRecommendation:
+      type: object
+      properties:
+        rank:
+          type: integer
+          minimum: 1
+        job_id:
+          type: string
+        title:
+          type: string
+        company:
+          type: string
+        location:
+          type: string
+        match_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        explanation:
+          type: string
+        note:
+          type: string
+        match_details:
+          $ref: '#/components/schemas/MatchDetails'
+      required:
+      - rank
+      - job_id
+      - title
+      - company
+      - location
+      - match_score
+      - explanation
+      - note
+      - match_details
+    CandidateRecommendation:
+      type: object
+      properties:
+        rank:
+          type: integer
+          minimum: 1
+        candidate_id:
+          type: string
+        name:
+          type: string
+        skills:
+          type: array
+          items:
+            type: string
+        experience_years:
+          type: number
+          nullable: true
+        match_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        explanation:
+          type: string
+        model:
+          type: string
+        match_details:
+          $ref: '#/components/schemas/MatchDetails'
+      required:
+      - rank
+      - candidate_id
+      - name
+      - skills
+      - experience_years
+      - match_score
+      - explanation
+      - model
+      - match_details
+    CustomJobInput:
+      type: object
+      description: Temporary synthetic hiring criteria for UC.6. Does not modify the
+        standard job dataset.
+      required:
+      - title
+      - requirements
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        company:
+          type: string
+          maxLength: 120
+          default: Demo Company
+          description: Optional. Uses the default value when omitted or blank.
+        location:
+          type: string
+          maxLength: 120
+          default: Unspecified
+          description: Optional. Uses the default value when omitted or blank.
+        requirements:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+        min_experience_years:
+          type: integer
+          minimum: 0
+          maximum: 50
+          default: 0
+    StructuredMatchingRequestTrace:
+      type: object
+      required:
+      - schema
+      - request_id
+      - task
+      - candidate
+      - jobs
+      - response_format
+      properties:
+        schema:
+          type: string
+          enum:
+          - ai-request/v1
+        request_id:
+          type: string
+        task:
+          type: string
+        candidate:
+          type: object
+        jobs:
+          type: array
+          maxItems: 8
+          items:
+            $ref: '#/components/schemas/JobListing'
+        response_format:
+          type: object
+      description: Flow 5 trace without the prompt; each request retains the eight-job
+        capacity.
+    BatchResult:
+      type: object
+      required:
+      - batch_number
+      - job_count
+      - evaluated_jobs
+      - rejected_count
+      - batch_id
+      - job_ids
+      - state
+      - model
+      - elapsed_ms
+      properties:
+        batch_number:
+          type: integer
+          minimum: 1
+        job_count:
+          type: integer
+          minimum: 1
+          maximum: 8
+        evaluated_jobs:
+          type: integer
+          minimum: 0
+        rejected_count:
+          type: integer
+          minimum: 0
+        batch_id:
+          type: string
+        job_ids:
+          type: array
+          items:
+            type: string
+          minItems: 1
+          maxItems: 8
+          uniqueItems: true
+        state:
+          type: string
+          enum:
+          - completed
+          - failed
+        model:
+          type: string
+          nullable: true
+        elapsed_ms:
+          type: number
+          minimum: 0
+        error_type:
+          type: string
+    BatchSummary:
+      type: object
+      required:
+      - batch_size
+      - batch_count
+      - total_jobs
+      - eligible_jobs
+      - excluded_by_filters
+      - submitted_jobs
+      - not_submitted_jobs
+      - attempted_batches
+      - completed_batches
+      - failed_batches
+      - evaluated_jobs
+      - unevaluated_jobs
+      - coverage_pct
+      - evaluation_complete
+      - batch_results
+      - elapsed_ms
+      properties:
+        batch_size:
+          type: integer
+          minimum: 1
+          maximum: 8
+        batch_count:
+          type: integer
+          minimum: 0
+        total_jobs:
+          type: integer
+          minimum: 0
+        eligible_jobs:
+          type: integer
+          minimum: 0
+        excluded_by_filters:
+          type: integer
+          minimum: 0
+        submitted_jobs:
+          type: integer
+          minimum: 0
+        not_submitted_jobs:
+          type: integer
+          minimum: 0
+        attempted_batches:
+          type: integer
+          minimum: 0
+        completed_batches:
+          type: integer
+          minimum: 0
+        failed_batches:
+          type: integer
+          minimum: 0
+        evaluated_jobs:
+          type: integer
+          minimum: 0
+        unevaluated_jobs:
+          type: integer
+          minimum: 0
+        coverage_pct:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 100
+          description: Valid complete-batch scores divided by eligible jobs; null
+            when no jobs are eligible.
+        evaluation_complete:
+          type: boolean
+          description: All eligible jobs have valid scores; does not imply scoring
+            engines are comparable.
+        batch_results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BatchResult'
+        elapsed_ms:
+          type: number
+          minimum: 0
+        models_used:
+          type: array
+          items:
+            type: string
+          uniqueItems: true
+    JobOutcome:
+      type: object
+      description: Actual outcome of one available job. Rejected or unavailable scores
+        and evidence are withheld.
+      required:
+      - job_id
+      - title
+      - state
+      - label
+      - match_score
+      - rank
+      - reasons
+      - matched_skills
+      - missing_skills
+      - skill_coverage_pct
+      - evidence
+      properties:
+        job_id:
+          type: string
+        title:
+          type: string
+        company:
+          type: string
+          nullable: true
+        location:
+          type: string
+          nullable: true
+        state:
+          type: string
+          enum: &id001
+          - recommended
+          - outside_top_k
+          - below_threshold
+          - excluded_by_filters
+          - unsupported_match
+          - not_evaluated
+          - ranking_withheld
+        label:
+          type: string
+        match_score:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 100
+        rank:
+          type: integer
+          nullable: true
+          minimum: 1
+        reasons:
+          type: array
+          items:
+            type: string
+          minItems: 1
+        matched_skills:
+          type: array
+          items:
+            type: string
+        missing_skills:
+          type: array
+          items:
+            type: string
+        skill_coverage_pct:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 100
+        experience_years:
+          type: number
+          minimum: 0
+        minimum_experience_years:
+          type: number
+          minimum: 0
+        evidence:
+          type: string
+          nullable: true
+    RecommendationOutcomeCounts:
+      type: object
+      description: Mutually exclusive outcomes whose counts sum to the total number
+        of available jobs.
+      required: *id001
+      properties:
+        recommended:
+          type: integer
+          minimum: 0
+        outside_top_k:
+          type: integer
+          minimum: 0
+        below_threshold:
+          type: integer
+          minimum: 0
+        excluded_by_filters:
+          type: integer
+          minimum: 0
+        unsupported_match:
+          type: integer
+          minimum: 0
+        not_evaluated:
+          type: integer
+          minimum: 0
+        ranking_withheld:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+    RecommendationInsights:
+      type: object
+      description: Expanded-dataset outcome accounting based on actual filtering,
+        scoring, RM.1 validation and global ranking decisions.
+      required:
+      - minimum_score
+      - ranking_available
+      - evaluation_warning
+      - total_jobs
+      - outcome_counts
+      - job_outcomes
+      properties:
+        minimum_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        ranking_available:
+          type: boolean
+        evaluation_warning:
+          type: string
+          nullable: true
+          enum:
+          - incomplete_evaluation
+          - mixed_scoring_models
+          - null
+        total_jobs:
+          type: integer
+          minimum: 0
+        outcome_counts:
+          $ref: '#/components/schemas/RecommendationOutcomeCounts'
+        job_outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobOutcome'
+    CandidateCatalogEntry:
+      type: object
+      required:
+      - job_seeker_id
+      - name
+      properties:
+        job_seeker_id:
+          type: string
+        name:
+          type: string
+      additionalProperties: false
+    MatchingQuality:
+      type: object
+      required:
+      - risk_id
+      - rejected_count
+      - rule
+      properties:
+        risk_id:
+          type: string
+        rejected_count:
+          type: integer
+          minimum: 0
+        rule:
+          type: string
+        evaluated:
+          type: boolean
+    EmployerRecommendationResponse:
+      type: object
+      required:
+      - request_id
+      - job
+      - recommendations
+      - model
+      - matching_quality
+      - note
+      properties:
+        request_id:
+          type: string
+        job:
+          $ref: '#/components/schemas/JobListing'
+        recommendations:
+          type: array
+          items:
+            $ref: '#/components/schemas/CandidateRecommendation'
+        model:
+          type: string
+          nullable: true
+        matching_quality:
+          $ref: '#/components/schemas/MatchingQuality'
+        note:
+          type: string
+    MatchingPreparationError:
+      type: object
+      required:
+      - stage
+      - state
+      - failure_category
+      - detail
+      properties:
+        stage:
+          type: string
+        state:
+          type: string
+          enum:
+          - failed
+        failure_category:
+          type: string
+        detail:
+          type: string
+  responses:
+    ProfileResponse:
+      description: Synthetic demo profile; no production authentication or authorization
+        is implemented.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - profile
+            properties:
+              profile:
+                $ref: '#/components/schemas/PublicProfile'

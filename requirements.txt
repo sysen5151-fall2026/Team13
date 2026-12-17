@@ -1,2 +1,8 @@
-# No runtime dependencies: standard library only (ADR-0002).
-# Tests: pip install pytest
+# Runtime: Python standard library only (ADR-0002).
+
+# Development and automated testing
+pytest>=8.0,<9.0
+PyYAML==6.0.1
+jsonschema==4.26.0
+openapi-spec-validator==0.9.0
+openapi-schema-validator==0.9.0
