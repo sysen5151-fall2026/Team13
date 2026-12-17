@@ -11,7 +11,7 @@ The owner of the R1 response and development monitoring is Yixun Zhou.
 | [R1 Inaccurate Job Matching](https://cloud.innoslate.com/cornell/p/619/database/entity/319868) | X4 and UC.1.8 return scores to A4 / UC.1.10 | 4 / 4 / 16 | Selected top risk, tied with R3. RM.1 withholds unsupported potential recommendations before ranking. Exact skill overlap cannot establish overall suitability, resolve ambiguous profiles, or recognize every skill synonym. |
 | [R2 Invalid or Incomplete Matching Response](https://cloud.innoslate.com/cornell/p/619/database/entity/319869) | UC.1.9 to UC.1.10 and presentation | 3 / 4 / 12 | Existing offline fallback handles a missing or invalid Ollama result. RM.1 rejects unknown or duplicate IDs, non-finite or out-of-range scores, booleans, and empty evidence before recommendation. |
 | [R3 Outdated or Missing Job Listings](https://cloud.innoslate.com/cornell/p/619/database/entity/319870) | X3 and UC.1.4–UC.1.5 | 4 / 4 / 16 | Local fixtures give a reproducible demo feed. Feed freshness and expiration checks need development when a live feed is connected. |
-| [R4 Matching Service Unavailability or Excessive Latency](https://cloud.innoslate.com/cornell/p/619/database/entity/319871) | X4 and UC.1.7–UC.1.8 | 3 / 3 / 9 | ALT.1 is the default on the Chapter 11 branch. Optional Ollama has a 60-second timeout and offline fallback. Real concurrency and remote-service latency remain unmeasured. |
+| [R4 Matching Service Unavailability or Excessive Latency](https://cloud.innoslate.com/cornell/p/619/database/entity/319871) | X4 and UC.1.7–UC.1.8 | 3 / 3 / 9 | ALT.1 is the default scorer. Optional Ollama has a 60-second timeout and offline fallback. Real concurrency and remote-service latency remain unmeasured. |
 | [R5 Applicant Profile Data Exposure](https://cloud.innoslate.com/cornell/p/619/database/entity/319872) | X1, UC.1.3 and UC.1.6 | 2 / 5 / 10 | A3.2 passes only skills, experience and preferences to the scorer. A6 guardrail records contain a request identifier and counts. Authentication, durable logs and retention need a deployment design. |
 
 Overall impact is the maximum of cost, schedule and technical impact, and the risk
@@ -31,7 +31,7 @@ recommendation path in `matching_service/__init__.py`, after scoring and before
 ranking. It first checks the response rows against the jobs supplied in the
 request. A row that could meet A4's existing 40-point display threshold must also
 have at least one exact, case-insensitive overlap between a stated required skill
-and the requesting profile's skills. Missing skills or requirements withhold the
+and the requesting profile's skills. The score must also fall within the skill-based limit described below. Missing skills or requirements withhold the
 match. The product can return fewer results or an empty recommendation list.
 
 The API includes `matching_quality` with the risk ID, rule and rejected count.
@@ -90,3 +90,17 @@ explicit Ollama opt-in and fallback.
 The guardrail tests cover synthetic fixtures. The benchmark in Part B supplies the
 limited three-seeker quality baseline. Broader relevance, fairness, live feed
 freshness and operational outage probabilities require further team evidence.
+
+## Score support and consistent rankings (D4 and D6)
+
+For scores at or above the display threshold, A4 requires a matching skill
+and checks score <= round(70 * matched / required + 30). The 30 points
+allow all experience, role and location bonuses. This shared
+limit uses the offline rubric as a conservative upper bound for both
+engines. It can exclude a high model score based on transferable skills.
+It does not verify arbitrary text or calibrate scores. An empty requirement
+list remains ineligible. Scores that pass are unchanged.
+
+The employer workflow suppresses rankings if multiple scoring engines
+contributed. A6 records the reason and the client requests a single-engine
+retry. A complete switch to offline scoring remains available.

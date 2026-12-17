@@ -147,7 +147,7 @@ def get_ranked_recommendations(
         result["matching_quality"] = {
             "risk_id": "R1",
             "rejected_count": 0,
-            "rule": "at least one exact required-skill match",
+            "rule": "skill overlap and score within the skill-coverage ceiling",
             "evaluated": False,
         }
 
@@ -169,7 +169,7 @@ def get_ranked_recommendations(
     quality_status = {
         "risk_id": "R1",
         "rejected_count": checked["rejected_count"],
-        "rule": "at least one exact required-skill match",
+        "rule": "skill overlap and score within the skill-coverage ceiling",
     }
     result["matching_quality"] = quality_status
     # A6 receives counts and request identity. Profile and generated evidence stay out of this record.

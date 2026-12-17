@@ -130,7 +130,7 @@ def get_batched_recommendations(
     result["matching_quality"] = {
         "risk_id": "R1",
         "rejected_count": 0,
-        "rule": "at least one exact required-skill match",
+        "rule": "skill overlap and score within the skill-coverage ceiling",
         "evaluated": False,
     }
 
