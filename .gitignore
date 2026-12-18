@@ -220,3 +220,10 @@ __marimo__/
 
 ollama_evidence_*.json
 resume_profile/profile_updates*.json
+
+
+# Local administrator database
+admin_state.sqlite3
+admin_state.sqlite3-wal
+admin_state.sqlite3-shm
+admin_state.sqlite3-journal
