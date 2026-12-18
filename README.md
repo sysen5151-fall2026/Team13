@@ -97,3 +97,18 @@ For support, give the Team 13 maintainer the commit, mode, request ID and redact
 The benchmark folders preserve earlier experiments with their own fixtures and environments. Use a separate working copy for benchmark reruns to preserve the original measurements. The expanded demo and the regression suite above are independent of those experiments.
 
 The function map covers A0, six first-level functions, 24 second-level functions and five A3.3 children. Status describes pilot functionality. Parent status does not certify all child requirements. The 29 implemented functions include local substitutes for external data. Six functions are partial and A6.5 has no review interface.
+
+## Optional administrator extension (local demo)
+
+This increment is based on `dafa6b5`; original matching algorithms and historical experiment results are unchanged. Enable it explicitly on macOS/Linux:
+
+```sh
+export MATCHING_ADMIN_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(24))')"
+export MATCHING_ADMIN_DB="$PWD/admin_state.sqlite3"
+printf '%s\n' "$MATCHING_ADMIN_TOKEN"
+python app.py
+```
+
+Open http://127.0.0.1:8000/admin and enter the printed token. Generate a recommendation in the seeker workspace, then refresh operational review and privacy audit. Disable seeker matching, save, and verify a new web recommendation is denied; restore the policy afterward. Restart with the same database to retain records. Keep the token private and use synthetic data only. The extension is disabled without the environment token. It controls selected HTTP operations, not all direct Python calls or production user identity; logs cover existing A6 instrumentation, not every profile access. Do not commit the database or token.
+
+Run `python -m pytest -q tests/test_admin_extension.py` and `python -m pytest -q` after installing development dependencies. See `docs/admin-extension.md` for evidence and limitations.

@@ -12,6 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from matching_service import admin
 import resume_profile
 from resume_profile.profile_store import (
     get_profile,
@@ -241,6 +242,8 @@ ROUTES = [
 
 def dispatch(method: str, path: str, body: dict) -> tuple[int, dict]:
     """Route a request; used by the HTTP handler and directly by the tests."""
+    if admin.blocked(method, path):
+        return 403, {"detail": "Operation denied by administrator policy"}
     for route_method, pattern, _op, handler in ROUTES:
         m = re.fullmatch(pattern, path)
         if m and route_method == method:
@@ -271,12 +274,15 @@ class Handler(BaseHTTPRequestHandler):
             "/seeker": "index.html",
             "/employer": "employer.html",
             "/profile": "profile.html",
+            "/admin": "admin.html",
         }
         if path in pages:
             page = STATIC / pages[path]
             if page.is_file():
                 return self._send(200, page.read_bytes(), "text/html; charset=utf-8")
             return self._json(404, {"detail": "Page not installed yet"})
+        if path.startswith("/admin-api/"):
+            return self._json(*admin.handle("GET", path, {}, self.headers.get("Authorization", "")))
         self._json(*dispatch("GET", path, {}))
 
     def do_POST(self):
@@ -285,7 +291,11 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(length) or b"{}")
         except json.JSONDecodeError:
             return self._json(400, {"detail": "body must be JSON"})
-        self._json(*dispatch("POST", self.path, body if isinstance(body, dict) else {}))
+        path = urlsplit(self.path).path
+        body = body if isinstance(body, dict) else {}
+        if path.startswith("/admin-api/"):
+            return self._json(*admin.handle("POST", path, body, self.headers.get("Authorization", "")))
+        self._json(*dispatch("POST", path, body))
 
     def log_message(self, fmt, *args):
         print("  " + fmt % args)

@@ -12,6 +12,7 @@ Requirements: system 1.4.6 (incl. 1.4.6.3)
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from . import admin
 
 # In-memory records for the demo; a real deployment would persist these.
 STATUS_LOG: list[dict] = []
@@ -30,10 +31,12 @@ def _now() -> str:
 def record_status(statuses: list[dict]) -> None:
     for status in statuses:
         STATUS_LOG.append({**status, "received_at": _now()})
+        admin.event("status", {k: status[k] for k in ("request_id", "stage", "state", "failure_category") if k in status})
 
 
 def record_data_access(job_seeker_id: str, purpose: str, fields: list[str]) -> None:
     DATA_ACCESS_LOG.append({"job_seeker_id": job_seeker_id, "purpose": purpose, "fields": fields, "at": _now()})
+    admin.event("data_access", {"job_seeker_id": job_seeker_id, "purpose": purpose, "fields": fields})
 
 
 def recovery_instructions_for(status: dict) -> dict | None:
